@@ -79,17 +79,17 @@ img{display:block;max-width:100%}
 .role-badge{display:flex;align-items:center;gap:9px;background:#141418;border:1px solid var(--line2);border-radius:11px;padding:9px 11px;font-size:13.5px}
 .role-badge b{font-size:13.5px;color:var(--silver2)}
 .nav{display:flex;flex-direction:column;gap:4px}
-.nav a{
+.nav :is(a,button){
   display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:12px;
   color:var(--muted);font-size:15.8px;border:1px solid transparent;transition:.18s;cursor:pointer;
 }
-.nav a:hover{background:#17171b;color:var(--text)}
-.nav a.active{
+.nav :is(a,button):hover{background:#17171b;color:var(--text)}
+.nav :is(a,button).active{
   background:linear-gradient(90deg,rgba(233,235,238,.16),rgba(233,235,238,.03));
   color:var(--silver2);border-color:rgba(233,235,238,.3);font-weight:600;
 }
-.nav a.active .icon{stroke:var(--silver2)}
-.nav a .badge-mini{margin-inline-start:auto;background:#e9ebee;color:#0a0a0b;font-size:11.5px;padding:1px 7px;border-radius:9px;font-weight:700}
+.nav :is(a,button).active .icon{stroke:var(--silver2)}
+.nav :is(a,button) .badge-mini{margin-inline-start:auto;background:#e9ebee;color:#0a0a0b;font-size:11.5px;padding:1px 7px;border-radius:9px;font-weight:700}
 .side-card{
   margin-top:auto;background:linear-gradient(160deg,#17171b,#121214);
   border:1px solid var(--line);border-radius:var(--r2);padding:14px;font-size:13.5px;color:var(--muted);
@@ -293,6 +293,37 @@ select:focus,input:focus{border-color:#8d9199}
 .gate-err{display:none;margin-top:12px;padding:12px 14px;border-radius:12px;background:#141417;border:1px solid #6a6e76;color:#f2f3f5;font-size:14px}
 .gate-err.show{display:block}
 .locked-note{display:flex;gap:10px;align-items:center;background:#101013;border:1px dashed var(--line2);border-radius:12px;padding:11px 13px;font-size:13px;color:var(--muted2)}
+
+/* Keep the login card unchanged. Contain the dashboard's wide tables. */
+.app .main,.app .sidebar,.app .grid > *,.app .wa-wrap > *, .app .row > :not(.icon),.modal .grid > *{min-width:0}
+.app .card,.app .kpi,.modal{overflow-wrap:anywhere}
+.app .sidebar button,.app .pill,.modal button{max-width:100%}
+.app .scroll-table{overflow:auto;max-width:100%}
+.app table{overflow-wrap:normal}
+.app video{display:block;width:100%;max-height:540px;background:#070708}
+.app .demo-note{font-size:12px;color:var(--silver);margin:0 0 14px;padding:6px 10px;border:1px solid var(--line);border-radius:9px}
+@media(max-width:920px){
+  .app .grid[style*="grid-template-columns"]{grid-template-columns:minmax(0,1fr)!important}
+  .app .topbar{align-items:flex-start;flex-wrap:wrap}
+  .app .top-actions{flex-wrap:wrap;max-width:100%}
+}
+@media(max-width:600px){
+  .app .sidebar{padding:12px;gap:10px;justify-content:space-between}
+  .app .sidebar .nav{flex:1 0 100%;order:3;gap:4px}
+  .app .nav :is(a,button),.app .nav button{font-size:13px;padding:8px 10px}
+  .app .main{padding:14px 12px 34px}
+  .app .topbar h1{font-size:24px}
+  .app .top-actions,.app .card-h,.app .row.between,.modal .row.between{flex-wrap:wrap}
+  .app .g2,.app .fc-grid{grid-template-columns:minmax(0,1fr)}
+  .app .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .app .lesson-card{gap:8px;flex-wrap:wrap}
+  .app .lesson-thumb{width:65px;height:47px}
+  .app .chart{gap:6px}
+  .modal-bg{padding:16px 10px}
+  .modal{padding:14px}
+  .modal .g2{grid-template-columns:minmax(0,1fr)}
+}
+
 </style>
 </head>
 <body>
@@ -389,6 +420,7 @@ select:focus,input:focus{border-color:#8d9199}
       </div>
       <div class="top-actions" id="topActions"></div>
     </header>
+    <div class="demo-note">نسخة تجريبية على المتصفح ده بس. ما تدخلش بيانات حقيقية. الواتساب محاكاة.</div>
     <div id="view"></div>
   </main>
 </div>
@@ -493,7 +525,12 @@ const content = [
       { q: "إزاي نطلع ميل المماس عند نقطة؟", a: "نشتق الدالة ثم نعوّض بـ x للنقطة" }
     ]
   },
-  { id: "ct2", year: "y1", type: "video", title: "التكامل — المساحة تحت المنحنى", dur: "48 دقيقة", date: offDays(-6), views: 168, size: "380 ميجا", summary: null, questions: null, cards: null },
+  { id: "ct2", year: "y1", type: "video", title: "التكامل — المساحة تحت المنحنى", topic:"التكامل", dur: "48 دقيقة", date: offDays(-6), views: 168, size: "380 ميجا", summary: ["التكامل المحدد من أ إلى ب هو المساحة الموقّعة بين المنحنى والمحور الأفقي.", "لو الدالة موجبة على الفترة، قيمة التكامل هي مساحة المنطقة.", "لحساب التكامل المحدد بنطرح قيمة الدالة الأصلية عند الحد الأدنى من قيمتها عند الحد الأعلى."], questions: [
+ {q:"تكامل ٢ بالنسبة لـ x من ٠ إلى ٣ يساوي إيه؟",opts:["٣","٦","٢","٠"],a:1,why:"مساحة المستطيل: العرض ٣ × الارتفاع ٢."},
+ {q:"تكامل x من ٠ إلى ٢ يساوي إيه؟",opts:["٢","٤","١","٠"],a:0,why:"الدالة الأصلية x²/2، والفرق بين الحدين يساوي ٢."},
+ {q:"لو حدي التكامل متساويين، قيمته إيه؟",opts:["١","غير معرّف دايمًا","٠","قيمة الدالة عند الحد"],a:2,why:"الفترة طولها صفر."},
+ {q:"لو بدلنا الحد الأعلى والأدنى، التكامل بيحصل له إيه؟",opts:["بيتضاعف","بيبقى صفر","مفيش تغيير","إشارته بتتغير"],a:3,why:"بدّلنا ترتيب الطرح بين قيم الدالة الأصلية."},
+ {q:"لو الدالة سالبة على الفترة كلها، مساحة المنطقة تساوي إيه؟",opts:["قيمة التكامل السالبة","القيمة المطلقة للتكامل","صفر","مشتقة الدالة"],a:1,why:"المساحة غير سالبة، والتكامل هنا موقّع بالسالب."}], cards:[{q:"إيه التكامل المحدد؟",a:"المساحة الموقّعة"},{q:"حساب التكامل بالدالة الأصلية؟",a:"قيمة الحد الأعلى ناقص قيمة الحد الأدنى"}] },
   { id: "ct3", year: "y1", type: "file", title: "مذكرة قواعد الاشتقاق — ملخص وتمارين", date: offDays(-2), size: "1.8 ميجا", pages: 14, views: 231 },
   { id: "ct4", year: "y1", type: "file", title: "بنك أسئلة التفاضل (2018–2026)", date: offDays(-9), size: "3.2 ميجا", pages: 26, views: 187, group: "مجموعة الثلاثاء" },
   { id: "ct5", year: "y1", type: "quiz", title: "كويز قواعد الاشتقاق", date: offDays(-1), questions: 5, views: 42, from: "ct1", topic: "قواعد الاشتقاق", code: "CD-7H4K" },
@@ -680,6 +717,82 @@ const S = {
   ui: { packTab: "summary", packState: {}, waThread: "s1", quiz: null, att: {}, tasks: [] }
 };
 
+const DEMO_KEY = "thecandil_demo_v2";
+function saveDemo() {
+  try {
+    const clean = JSON.stringify({ centers, teachers, years, students, content, accounts, waLog, waSeq, finance, automations }, (k, v) => k === "photo" || k === "hue" ? undefined : v);
+    localStorage.setItem(DEMO_KEY, clean);
+  } catch (e) { setTimeout(() => toast("التغييرات ما اتحفظتش على المتصفح. ممكن تضيع بعد إعادة التحميل."), 100); }
+}
+function loadDemo() {
+  try {
+    const d = JSON.parse(localStorage.getItem(DEMO_KEY) || "null", (k, v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(v) ? new Date(v) : v);
+    if (!d) return;
+    [[centers,d.centers],[teachers,d.teachers],[years,d.years],[students,d.students],[content,d.content],[accounts,d.accounts],[waLog,d.waLog]].forEach(([target, saved]) => {
+      if (!Array.isArray(saved)) return;
+      const seed = new Map(target.map(x => [x.id, x]));
+      target.splice(0, target.length, ...saved.map(x => ({ ...(seed.get(x.id) || {}), ...x })));
+    });
+    Object.assign(finance, d.finance); Object.assign(automations, d.automations); waSeq = Number(d.waSeq) || 100;
+  } catch (e) {}
+}
+function refreshBadges() {
+  const u = S.session, box = byId("sideCard");
+  if (!u) return;
+  if (u.role === "admin") box.innerHTML = `<b><span class="dot"></span> المنصة شغالة</b>${centers.length} سناتر · ${teachers.length} مدرسين · ${students.length} طالب مسجل`;
+  if (u.role === "teacher") {
+    box.innerHTML = `<b><span class="dot"></span> حساب مدرس تجريبي</b>${esc(tch(u.id).name)} · ${esc(tch(u.id).subject)}<br>${teacherYears(u.id).length} سنوات دراسية · ${teacherStudents(u.id).length} طالب`;
+    const badge = document.querySelector('[data-k="wa"] .badge-mini');
+    if (badge) badge.textContent = lateStudents().filter(s => s.teacher === u.id).length;
+  }
+}
+function mobileInput(v) {
+  return v.trim().replace(/[٠-٩]/g, n => "٠١٢٣٤٥٦٧٨٩".indexOf(n)).replace(/[۰-۹]/g, n => "۰۱۲۳۴۵۶۷۸۹".indexOf(n)).replace(/[\s-]/g, "").replace(/^\+?20(1\d{9})$/, "0$1");
+}
+const validMobile = v => /^01[0125]\d{8}$/.test(v);
+function fieldErr(id, message) { const input = byId(id); input.focus(); toast(message); }
+function canManageCourse(yid) {
+  const a = S.session, y = yr(yid);
+  return !!a && !!y && (a.role === "admin" || (a.role === "teacher" && a.id === y.teacher));
+}
+function mediaRequest(mode, action) {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open("thecandil_media_v2",1);
+    req.onupgradeneeded = () => req.result.createObjectStore("media");
+    req.onerror = () => reject(req.error);
+    req.onsuccess = () => {
+      const db = req.result;
+      try {
+        const tx = db.transaction("media",mode), r = action(tx.objectStore("media"));
+        tx.oncomplete = () => { db.close(); resolve(r.result); };
+        tx.onerror = tx.onabort = () => { db.close(); reject(tx.error); };
+      } catch (e) { db.close(); reject(e); }
+    };
+  });
+}
+let videoURL = null;
+async function loadVideo() {
+  if (videoURL) { URL.revokeObjectURL(videoURL); videoURL = null; }
+  const video = document.querySelector("video[data-media]");
+  if (!video) return;
+  try {
+    const blob = await mediaRequest("readonly", store => store.get(video.dataset.media));
+    if (!video.isConnected) return;
+    if (!blob) throw Error();
+    videoURL = URL.createObjectURL(blob); video.src = videoURL;
+    video.onerror = () => { if (video.isConnected) byId("mediaStatus").textContent = "المتصفح مش قادر يشغّل صيغة الفيديو."; };
+  } catch (e) { if (video.isConnected) byId("mediaStatus").textContent = "الفيديو مش موجود على المتصفح ده."; }
+}
+async function downloadMedia(id) {
+  const c = ctn(id);
+  if (!c?.media || (S.session.role === "student" ? itemAccess(me(), c) !== "ok" : !canManageCourse(c.year))) return;
+  try {
+    const blob = await mediaRequest("readonly", store => store.get(id));
+    if (!blob) throw Error();
+    const url = URL.createObjectURL(blob), a = document.createElement("a");
+    a.href = url; a.download = c.media; a.click(); setTimeout(() => URL.revokeObjectURL(url), 30000);
+  } catch (e) { toast("الملف مش موجود على المتصفح ده."); }
+}
 /* ===================== helpers ===================== */
 function tch(id) { return teachers.find(t => t.id === id); }
 function cen(id) { return centers.find(c => c.id === id); }
@@ -700,12 +813,12 @@ function courseAccess(s, yid) { const x = subOf(s, yid); if (!x) return "none"; 
 function itemAccess(s, item) {
   const a = courseAccess(s, item.year);
   if (a !== "ok") return a;
-  if (item.group && item.group !== (s.group || null)) return "group";
+  if (item.group && item.group !== (subOf(s, item.year)?.group || null)) return "group";
   return "ok";
 }
 function lockText(s, item) {
   const a = itemAccess(s, item);
-  if (a === "group") return "المحتوى ده لمجموعة " + item.group + " بس — انت في " + (s.group || "مجموعة تانية");
+  if (a === "group") return "المحتوى ده مخصص لـ «" + item.group + "»" + " بس — انت في " + (subOf(s, item.year)?.group || "مجموعة تانية");
   if (a === "expired") return "اشتراكك في " + yr(item.year).name + " انتهى يوم " + fmtDate(subOf(s, item.year).end);
   return "مش ضمن اشتراكك — المحتوى ده لكورس " + yr(item.year).name + " (" + tch(yr(item.year).teacher).name + ")";
 }
@@ -717,7 +830,7 @@ function subLabel(x) {
   return { label: "نشط", cls: "ok" };
 }
 function avgMastery(s) { const v = Object.values(s.mastery); return Math.round(v.reduce((a, b) => a + b, 0) / v.length); }
-function attendancePct(s) { const t = s.present + s.absent; return Math.round((s.present / t) * 100); }
+function attendancePct(s) { const t = s.present + s.absent; return t ? Math.round((s.present / t) * 100) : 0; }
 function avgQuiz(s) { if (!s.quizzes.length) return 0; return (s.quizzes.reduce((a, q) => a + q.score / q.total, 0) / s.quizzes.length * 5).toFixed(1); }
 function subStatus(s) {
   const d = daysBetween(NOW, s.sub.due);
@@ -752,7 +865,7 @@ function pickRole(role) {
 }
 function doLogin() {
   const u = byId("loginUser").value.trim(), p = byId("loginPass").value;
-  const acc = accounts.find(a => a.user.toLowerCase() === u.toLowerCase() && a.pass === p);
+  const acc = accounts.find(a => (a.role === "admin" ? a.user.toLowerCase() === u.toLowerCase() : a.user === mobileInput(u)) && a.pass === p);
   if (!acc) { byId("loginErr").textContent = "البيانات غلط. جرّب الحساب التجريبي اللي تحت."; return; }
   if (acc.role !== pickedRole) { byId("loginErr").textContent = "الحساب ده دوره «" + roleLabel(acc.role) + "» — اختار الكارت الصح."; return; }
   S.session = { role: acc.role, id: acc.id || null, name: acc.name, title: acc.title, user: acc.user };
@@ -762,6 +875,7 @@ function doLogin() {
 function roleLabel(r) { return { admin: "مدير المنصة", teacher: "مدرس", student: "طالب" }[r]; }
 function logout() {
   S.session = null;
+  closeModal(); S.ui.quiz = null; S.ui.waThread = null; S.ui.packTab = "summary";
   try { localStorage.removeItem("thecandil_session"); } catch (e) {}
   byId("appShell").style.display = "none";
   byId("loginScreen").style.display = "grid";
@@ -788,28 +902,28 @@ function boot() {
   byId("appShell").style.display = "grid";
   const s = S.session;
   const me = s.role === "teacher" ? tch(s.id) : s.role === "student" ? stu(s.id) : null;
-  const avatar = me && me.photo ? `<img class="avatar" style="width:36px;height:36px" src="${me.photo}" alt="">` : `<div class="mono" style="width:36px;height:36px;font-size:14px">${initials(s.name)}</div>`;
+  const avatar = me && me.photo ? `<img class="avatar" style="width:36px;height:36px" src="${me.photo}" alt="">` : `<div class="mono" style="width:36px;height:36px;font-size:14px">${esc(initials(s.name))}</div>`;
   byId("roleBadge").innerHTML = `${avatar}<div><b>${roleLabel(s.role)}</b><div class="tiny muted2">${esc(s.name)}</div></div>`;
   byId("brandSub").textContent = s.role === "admin" ? "إدارة المنصة" : s.role === "teacher" ? "لوحة المدرس" : "لوحة الطالب";
 
   const nav = navFor(s.role);
   byId("nav").innerHTML = nav.map(([k, label, icon], i) =>
-    `<a data-k="${k}" class="${i === 0 ? "active" : ""}" onclick="go('${k}')"><svg class="icon"><use href="#${icon}"/></svg> ${label}
+    `<button type="button" data-k="${k}" class="${i === 0 ? "active" : ""}" onclick="go('${k}')"><svg class="icon"><use href="#${icon}"/></svg> ${label}
       ${k === "wa" && s.role === "teacher" ? '<span class="badge-mini">' + lateStudents().filter(x => x.teacher === s.id).length + "</span>" : ""}
-    </a>`).join("");
+    </button>`).join("");
 
   byId("sideCard").innerHTML = s.role === "admin"
     ? `<b><span class="dot"></span> المنصة شغالة</b>${centers.length} سناتر · ${teachers.length} مدرسين · ${students.length} طالب مسجل`
     : s.role === "teacher"
-    ? `<b><span class="dot"></span> حساب مدرس موثّق</b>${esc(me.name)} · ${tch(s.id).subject}<br>${teacherYears(s.id).length} سنوات دراسية · ${teacherStudents(s.id).length} طالب`
-    : `<b><span class="dot"></span> حساب طالب</b>${esc(me.name)}<br>${cen(me.center).name} · ${yr(me.year).name}`;
+    ? `<b><span class="dot"></span> حساب مدرس موثّق</b>${esc(me.name)} · ${esc(tch(s.id).subject)}<br>${teacherYears(s.id).length} سنوات دراسية · ${teacherStudents(s.id).length} طالب`
+    : `<b><span class="dot"></span> حساب طالب</b>${esc(me.name)}<br>${esc(cen(me.center).name)} · ${esc(yr(me.year).name)}`;
 
   go(s.role === "admin" ? "dashboard" : s.role === "teacher" ? "dashboard" : "home");
 }
 
 function go(name, params) {
   S.route = { name, params: params || {} };
-  document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("active", a.dataset.k === name));
+  document.querySelectorAll("#nav button").forEach(a => a.classList.toggle("active", a.dataset.k === name));
   render();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -834,7 +948,15 @@ function render() {
     "student:year": studentYear, "student:lesson": studentLesson, "student:quiz": studentQuiz,
     "student:quizgate": studentQuizGate, "student:progress": studentProgress
   };
-  (map[fn] || adminDashboard)();
+    const handler = map[fn];
+  if (!handler) { go(s.role === "student" ? "home" : "dashboard"); return; }
+  handler();
+  document.querySelectorAll("#view .card > table").forEach(table => {
+    const wrap = document.createElement("div"); wrap.className = "scroll-table"; wrap.tabIndex = 0;
+    wrap.setAttribute("aria-label", "جدول، اسحب علشان تشوف باقي الأعمدة");
+    table.before(wrap); wrap.append(table);
+  });
+  refreshBadges(); loadVideo();
 }
 
 let toastT;
@@ -852,10 +974,10 @@ function heatmapHTML(yid, limit) {
   if (limit) list = list.slice(0, limit);
   if (!list.length) return `<div class="empty">مفيش طلاب مسجلين في السنة دي لسه</div>`;
   return `<div style="overflow:auto"><table class="hm">
-    <tr><th class="nm">الطالب</th>${y.topics.map(t => `<th>${t}</th>`).join("")}<th>المتوسط</th></tr>
+    <tr><th class="nm">الطالب</th>${y.topics.map(t => `<th>${esc(t)}</th>`).join("")}<th>المتوسط</th></tr>
     ${list.map(s => `<tr>
-      <td class="nm">${s.name}</td>
-      ${y.topics.map(t => `<td class="cell ${mCls(s.mastery[t] ?? 0)}" onclick="cellInfo('${s.id}','${esc(t)}')">${s.mastery[t] ?? "—"}</td>`).join("")}
+      <td class="nm">${esc(s.name)}</td>
+      ${y.topics.map((t, i) => `<td class="cell ${mCls(s.mastery[t] ?? 0)}" onclick="cellInfo('${s.id}',${i})">${s.mastery[t] ?? "—"}</td>`).join("")}
       <td class="cell m3">${avgMastery(s)}</td>
     </tr>`).join("")}
   </table></div>
@@ -865,9 +987,10 @@ function heatmapHTML(yid, limit) {
     <span><i class="m4"></i> 75–90%</span><span><i class="m5"></i> 90%+</span>
   </div>`;
 }
-function cellInfo(sid, topic) {
+function cellInfo(sid, i) {
+  const topic = yr(stu(sid).year).topics[i];
   const s = stu(sid);
-  openModal(`<div class="card-h"><h3>${s.name} · ${topic}</h3><button class="btn sm" onclick="closeModal()"><svg class="icon"><use href="#i-x"/></svg></button></div>
+  openModal(`<div class="card-h"><h3>${esc(s.name)} · ${esc(topic)}</h3><button class="btn sm" onclick="closeModal()"><svg class="icon"><use href="#i-x"/></svg></button></div>
     <div class="row" style="margin:14px 0;gap:18px">
       <div style="font-size:44px;font-weight:800">${s.mastery[topic]}%</div>
       <div class="muted small">درجة الإتقان محسوبة من الكويزات والحضور.<br>الطالب محتاج ${Math.max(0, 70 - s.mastery[topic])} نقطة عشان يوصل للحد الآمن (70%).</div>
@@ -908,8 +1031,8 @@ function adminDashboard() {
           ${centers.map(c => `<div class="center-card" onclick="openCenter('${c.id}')">
             <div style="height:74px;background:${c.hue};display:grid;place-items:center"><svg class="icon" style="width:28px;height:28px;color:var(--silver2)"><use href="#i-building"/></svg></div>
             <div class="bd" style="padding:14px">
-              <div class="b">${c.name}</div>
-              <div class="tiny muted2">${c.city} · ${centerTeachers(c.id).length} مدرسين · ${centerStudents(c.id).length} طالب</div>
+              <div class="b">${esc(c.name)}</div>
+              <div class="tiny muted2">${esc(c.city)} · ${centerTeachers(c.id).length} مدرسين · ${centerStudents(c.id).length} طالب</div>
               <div class="row" style="gap:6px;margin-top:8px"><span class="pill silver">${centerYears(c.id).length} سنة</span><span class="pill">من ${c.since}</span></div>
             </div>
           </div>`).join("")}
@@ -934,8 +1057,8 @@ function adminDashboard() {
             const am = ts.length ? Math.round(ts.reduce((a, s) => a + avgMastery(s), 0) / ts.length) : 0;
             const cc = teacherYears(t.id).reduce((a, y) => a + yearContent(y.id).length, 0);
             return `<tr onclick="openTeacher('${t.id}')" style="cursor:pointer">
-              <td><div class="row" style="gap:8px"><img class="avatar sm" src="${t.photo}" alt=""><div><div class="small b">${t.name}</div><div class="tiny muted2">${t.subject}</div></div></div></td>
-              <td class="tiny">${cen(t.center).name}</td>
+              <td><div class="row" style="gap:8px">${t.photo ? `<img class="avatar sm" src="${t.photo}" alt="">` : `<div class="mono">${esc(initials(t.name))}</div>`}<div><div class="small b">${esc(t.name)}</div><div class="tiny muted2">${esc(t.subject)}</div></div></div></td>
+              <td class="tiny">${esc(cen(t.center).name)}</td>
               <td class="num">${teacherYears(t.id).length}</td>
               <td class="num">${ts.length}</td>
               <td class="num">${cc}</td>
@@ -976,7 +1099,7 @@ function adminDashboard() {
           const n = centerStudents(c.id).length;
           const maxn = Math.max(...centers.map(x => centerStudents(x.id).length));
           return `<div style="margin-bottom:12px">
-            <div class="row between small"><span>${c.name}</span><b>${n} طالب</b></div>
+            <div class="row between small"><span>${esc(c.name)}</span><b>${n} طالب</b></div>
             <div class="bar" style="margin-top:5px"><i style="width:${Math.round(n / maxn * 100)}%"></i></div>
           </div>`;
         }).join("")}
@@ -1004,12 +1127,13 @@ function addCenterModal() {
     </div>`);
 }
 function createCenter() {
-  const name = byId("ncName").value.trim() || "سنتر جديد";
+  const name = byId("ncName").value.trim();
+  if (!name) return fieldErr("ncName", "اكتب اسم السنتر");
   const id = "c" + (centers.length + 1);
   centers.push({ id, name, city: byId("ncCity").value.trim() || "قنا", address: byId("ncAddr").value.trim() || "—",
     phone: byId("ncPhone").value.trim() || "0100 000 0000", since: NOW.getFullYear(), owner: "—", rooms: 2,
     hue: "linear-gradient(135deg,#2a2a2e,#141416)" });
-  closeModal(); render(); toast("اتضاف السنتر: " + name);
+  saveDemo(); closeModal(); render(); toast("اتضاف السنتر: " + name);
 }
 
 function adminCenters() {
@@ -1031,8 +1155,8 @@ function adminCenters() {
       return `<div class="card">
         <div class="row between">
           <div class="row">
-            <div class="mono" style="width:48px;height:48px;border-radius:14px;font-size:18px">${initials(c.name)}</div>
-            <div><div class="b">${c.name}</div><div class="tiny muted2">${c.city} · من ${c.since}</div></div>
+            <div class="mono" style="width:48px;height:48px;border-radius:14px;font-size:18px">${esc(initials(c.name))}</div>
+            <div><div class="b">${esc(c.name)}</div><div class="tiny muted2">${esc(c.city)} · من ${c.since}</div></div>
           </div>
           <span class="pill ${late.length ? "warn" : "ok"}">${late.length ? late.length + " متأخر" : "منتظم"}</span>
         </div>
@@ -1046,7 +1170,7 @@ function adminCenters() {
         <div class="row between" style="margin-bottom:8px"><span class="tiny muted2">إيراد شهري</span><b class="small">${money(rev)}</b></div>
         <div class="row between" style="margin-bottom:10px"><span class="tiny muted2">رواتب المدرسين</span><b class="small">${money(ts.reduce((a, t) => a + t.salary, 0))}</b></div>
         <div class="row" style="gap:0;margin-bottom:12px">
-          ${ts.slice(0, 4).map(t => t.photo ? `<img class="avatar" style="width:28px;height:28px;margin-inline-start:-8px;border:2px solid #131317" src="${t.photo}" alt="">` : `<div class="mono" style="width:28px;height:28px;font-size:11px;margin-inline-start:-8px">${initials(t.name)}</div>`).join("")}
+          ${ts.slice(0, 4).map(t => t.photo ? `<img class="avatar" style="width:28px;height:28px;margin-inline-start:-8px;border:2px solid #131317" src="${t.photo}" alt="">` : `<div class="mono" style="width:28px;height:28px;font-size:11px;margin-inline-start:-8px">${esc(initials(t.name))}</div>`).join("")}
           ${ts.length > 4 ? `<span class="tiny muted2" style="margin-inline-start:8px">+${ts.length - 4}</span>` : ""}
         </div>
         <button class="btn silver sm" style="width:100%;justify-content:center" onclick="openCenter('${c.id}')">افتح السنتر</button>
@@ -1062,8 +1186,8 @@ function adminCenters() {
         const ts = centerTeachers(c.id), ss = centerStudents(c.id), ys = centerYears(c.id);
         const late = ss.filter(s => daysBetween(NOW, s.sub.due) < 0);
         return `<tr>
-          <td><div class="row" style="gap:8px"><div class="mono" style="width:30px;height:30px;font-size:12px;border-radius:9px">${initials(c.name)}</div><div class="small b">${c.name}</div></div></td>
-          <td class="tiny">${c.city}</td>
+          <td><div class="row" style="gap:8px"><div class="mono" style="width:30px;height:30px;font-size:12px;border-radius:9px">${esc(initials(c.name))}</div><div class="small b">${esc(c.name)}</div></div></td>
+          <td class="tiny">${esc(c.city)}</td>
           <td class="num">${ts.length}</td>
           <td class="num">${ys.length}</td>
           <td class="num">${ss.length}</td>
@@ -1108,9 +1232,9 @@ function adminCenter() {
             const tss = teacherStudents(t.id);
             return `<div class="row between" style="padding:12px;border:1px solid var(--line);border-radius:12px;background:#111114">
               <div class="row">
-                <img class="avatar" src="${t.photo}" alt="">
-                <div><div class="b small">${t.name}</div>
-                  <div class="tiny muted2">${t.subject} · ${teacherYears(t.id).length} سنوات · ${tss.length} طالب</div></div>
+                ${t.photo ? `<img class="avatar" src="${t.photo}" alt="">` : `<div class="mono">${esc(initials(t.name))}</div>`}
+                <div><div class="b small">${esc(t.name)}</div>
+                  <div class="tiny muted2">${esc(t.subject)} · ${teacherYears(t.id).length} سنوات · ${tss.length} طالب</div></div>
               </div>
               <div class="row"><span class="pill silver">${money(t.salary)}</span>
                 <button class="btn sm" onclick="openTeacher('${t.id}')">افتح صفحته</button></div>
@@ -1123,8 +1247,8 @@ function adminCenter() {
         <div class="card-h"><div><h3>طلاب متأخرين</h3><div class="sub">الاشتراك محتاج متابعة</div></div>
           <span class="pill ${lateList.length ? "bad" : "ok"}">${lateList.length}</span></div>
         ${lateList.length ? lateList.map(s => `<div class="row between" style="padding:9px 0;border-bottom:1px dashed #24242a">
-          <div class="row" style="gap:8px">${s.photo ? `<img class="avatar sm" src="${s.photo}" alt="">` : `<div class="mono" style="width:30px;height:30px;font-size:12px">${initials(s.name)}</div>`}
-            <div><div class="small">${s.name}</div><div class="tiny muted2">${yr(s.year).name} · ${subStatus(s).label}</div></div></div>
+          <div class="row" style="gap:8px">${s.photo ? `<img class="avatar sm" src="${s.photo}" alt="">` : `<div class="mono" style="width:30px;height:30px;font-size:12px">${esc(initials(s.name))}</div>`}
+            <div><div class="small">${esc(s.name)}</div><div class="tiny muted2">${esc(yr(s.year).name)} · ${subStatus(s).label}</div></div></div>
           <div class="row"><b class="small">${money(s.sub.amount)}</b>
             <button class="btn sm" onclick="openComposer('${s.id}','renewal')">تذكير</button></div>
         </div>`).join("") : `<div class="empty">كل الطلاب منتظمين في الدفع 🎉</div>`}
@@ -1134,8 +1258,8 @@ function adminCenter() {
         <div class="card-h"><h3>أحدث محتوى</h3><span class="pill">${ys.reduce((a, y) => a + yearContent(y.id).length, 0)} عنصر</span></div>
         ${recent.map(({ x, y }) => `<div class="row" style="padding:9px 0;border-bottom:1px dashed #24242a">
           <div class="play-btn" style="width:30px;height:30px"><svg class="icon" style="width:14px;height:14px"><use href="#${contentIcon(x.type)}"/></svg></div>
-          <div style="flex:1;min-width:0"><div class="small" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${x.title}</div>
-            <div class="tiny muted2">${y.name} · ${tch(y.teacher).name} · ${fmtShort(x.date)}</div></div>
+          <div style="flex:1;min-width:0"><div class="small" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.title)}</div>
+            <div class="tiny muted2">${esc(y.name)} · ${esc(tch(y.teacher).name)} · ${fmtShort(x.date)}</div></div>
           <span class="pill">${contentLabel(x.type)}</span>
         </div>`).join("")}
       </div>
@@ -1145,7 +1269,7 @@ function adminCenter() {
       <div class="card">
         <div class="card-h"><h3>السنوات الدراسية</h3><span class="pill">${ys.length}</span></div>
         ${ys.map(y => `<div class="row between" style="padding:9px 0;border-bottom:1px dashed #24242a">
-          <div><div class="small b">${y.name} — ${tch(y.teacher).subject}</div><div class="tiny muted2">${tch(y.teacher).name} · ${courseStudents(y.id).length} مشترك</div></div>
+          <div><div class="small b">${esc(y.name)} — ${esc(tch(y.teacher).subject)}</div><div class="tiny muted2">${esc(tch(y.teacher).name)} · ${courseStudents(y.id).length} مشترك</div></div>
           <div class="row"><span class="pill">${yearContent(y.id).length} عنصر</span>
             <button class="btn sm" onclick="go('year',{id:'${y.id}'})">الكورس</button></div>
         </div>`).join("")}
@@ -1153,9 +1277,9 @@ function adminCenter() {
       <div class="card tight">
         <div class="card-h"><h3 style="font-size:16px">بيانات السنتر</h3></div>
         <div class="stat-line"><span class="small muted">المدير المسؤول</span><b class="small">${c.owner}</b></div>
-        <div class="stat-line"><span class="small muted">العنوان</span><b class="small" style="font-size:13px">${c.address}</b></div>
+        <div class="stat-line"><span class="small muted">العنوان</span><b class="small" style="font-size:13px">${esc(c.address)}</b></div>
         <div class="stat-line"><span class="small muted">القاعات</span><b class="small">${c.rooms}</b></div>
-        <div class="stat-line"><span class="small muted">الهاتف</span><b class="small" dir="ltr">${c.phone}</b></div>
+        <div class="stat-line"><span class="small muted">الهاتف</span><b class="small" dir="ltr">${esc(c.phone)}</b></div>
         <div class="stat-line"><span class="small muted">من</span><b class="small">${c.since}</b></div>
       </div>
     </div>
@@ -1168,20 +1292,26 @@ function addTeacherModal(cid) {
     <div class="grid" style="gap:12px;margin-top:8px">
       <label class="small muted">اسم المدرس<input id="ntName" type="text" style="width:100%;margin-top:5px" placeholder="أ. محمد ..."></label>
       <label class="small muted">المادة<input id="ntSubj" type="text" style="width:100%;margin-top:5px" placeholder="رياضيات"></label>
+      <label class="small muted">موبايل دخول المدرس<input id="ntMobile" type="tel" dir="ltr" style="width:100%;margin-top:5px" placeholder="01000000000"></label>
       <label class="small muted">الراتب الشهري<input id="ntSalary" type="number" style="width:100%;margin-top:5px" placeholder="5000"></label>
       <label class="small muted">السنتر
-        <select id="ntCenter" style="width:100%;margin-top:5px">${centers.map(c => `<option value="${c.id}" ${c.id === cid ? "selected" : ""}>${c.name}</option>`).join("")}</select>
+        <select id="ntCenter" style="width:100%;margin-top:5px">${centers.map(c => `<option value="${c.id}" ${c.id === cid ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select>
       </label>
       <div class="locked"><svg class="icon" style="width:16px;height:16px"><use href="#i-lock"/></svg> المدرس الجديد بيبدأ من غير سنوات — هو اللي يضيف سنواته ومحتواه بعدين.</div>
       <button class="btn silver" onclick="createTeacher()"><svg class="icon"><use href="#i-plus"/></svg> أضف المدرس</button>
     </div>`);
 }
 function createTeacher() {
-  const name = byId("ntName").value.trim() || "أ. مدرس جديد";
-  const id = "t" + (teachers.length + 1);
-  teachers.push({ id, name, subject: byId("ntSubj").value.trim() || "مادة", center: byId("ntCenter").value,
-    photo: null, phone: "0100 000 0000", salary: Number(byId("ntSalary").value) || 4500, since: NOW.getFullYear(), bio: "مدرس جديد على المنصة." });
-  closeModal(); render(); toast("اتضاف المدرس: " + name);
+  const name = byId("ntName").value.trim(), subject = byId("ntSubj").value.trim(), raw = byId("ntSalary").value, salary = Number(raw);
+  const phone = mobileInput(byId("ntMobile").value);
+  if (!name) return fieldErr("ntName", "اكتب اسم المدرس");
+  if (!subject) return fieldErr("ntSubj", "اكتب المادة");
+  if (!validMobile(phone) || accounts.some(a => a.user === phone)) return fieldErr("ntMobile", "اكتب رقم موبايل مصري صالح ومش مستخدم في حساب تاني");
+  if (!raw || !Number.isFinite(salary) || salary < 0) return fieldErr("ntSalary", "اكتب راتب صالح (صفر أو أكتر)");
+  const id = "t" + (teachers.length + 1), center = byId("ntCenter").value;
+  teachers.push({ id, name, subject, center, photo: null, phone, salary, since: NOW.getFullYear(), bio: "مدرس جديد على المنصة." });
+  accounts.push({ id, role: "teacher", user: phone, pass: "teacher123", name, title: subject });
+  saveDemo(); closeModal(); render(); toast("اتضاف المدرس. الدخول التجريبي: " + phone + " / teacher123");
 }
 
 function openTeacher(id) { go("teachers", { id }); }
@@ -1198,8 +1328,8 @@ function adminTeachers() {
       return `<div class="card" style="${sel === t.id ? "border-color:rgba(212,175,95,.5)" : ""}">
         <div class="row between">
           <div class="row">
-            ${t.photo ? `<img class="avatar" src="${t.photo}" alt="">` : `<div class="mono">${initials(t.name)}</div>`}
-            <div><div class="b">${t.name}</div><div class="tiny muted2">${t.subject} · ${cen(t.center).name}</div></div>
+            ${t.photo ? `<img class="avatar" src="${t.photo}" alt="">` : `<div class="mono">${esc(initials(t.name))}</div>`}
+            <div><div class="b">${esc(t.name)}</div><div class="tiny muted2">${esc(t.subject)} · ${esc(cen(t.center).name)}</div></div>
           </div>
           <span class="pill ${am >= 75 ? "ok" : am >= 60 ? "warn" : "bad"}">إتقان ${am}%</span>
         </div>
@@ -1210,7 +1340,7 @@ function adminTeachers() {
           <div><div class="b">${ys.reduce((a, y) => a + yearContent(y.id).length, 0)}</div><div class="tiny muted2">محتوى</div></div>
         </div>
         <div class="hr"></div>
-        <div class="row wrap" style="gap:6px">${ys.map(y => `<button class="btn sm" onclick="go('year',{id:'${y.id}'})">${y.name} — ${courseStudents(y.id).length} طالب</button>`).join("")}</div>
+        <div class="row wrap" style="gap:6px">${ys.map(y => `<button class="btn sm" onclick="go('year',{id:'${y.id}'})">${esc(y.name)} — ${courseStudents(y.id).length} طالب</button>`).join("")}</div>
         <div class="row" style="margin-top:12px">
           <span class="pill silver">${money(t.salary)} / شهر</span>
           <span class="pill ${finance.salariesPaid[t.id] ? "ok" : "warn"}">${finance.salariesPaid[t.id] ? "راتب مدفوع" : "راتب متأخر"}</span>
@@ -1237,9 +1367,9 @@ function adminSalaries() {
     <table>
       <tr><th>المدرس</th><th>السنتر</th><th>المادة</th><th>السنوات</th><th>الراتب</th><th>الحالة</th><th></th></tr>
       ${teachers.map(t => `<tr>
-        <td><div class="row" style="gap:8px">${t.photo ? `<img class="avatar sm" src="${t.photo}" alt="">` : `<div class="mono" style="width:30px;height:30px;font-size:12px">${initials(t.name)}</div>`}<div class="small b">${t.name}</div></div></td>
-        <td class="tiny">${cen(t.center).name}</td>
-        <td class="tiny">${t.subject}</td>
+        <td><div class="row" style="gap:8px">${t.photo ? `<img class="avatar sm" src="${t.photo}" alt="">` : `<div class="mono" style="width:30px;height:30px;font-size:12px">${esc(initials(t.name))}</div>`}<div class="small b">${esc(t.name)}</div></div></td>
+        <td class="tiny">${esc(cen(t.center).name)}</td>
+        <td class="tiny">${esc(t.subject)}</td>
         <td class="num">${teacherYears(t.id).length}</td>
         <td class="num small b">${money(t.salary)}</td>
         <td><span class="pill ${finance.salariesPaid[t.id] ? "ok" : "warn"}">${finance.salariesPaid[t.id] ? "مدفوع" : "مستني"}</span></td>
@@ -1248,8 +1378,8 @@ function adminSalaries() {
     </table>
   </div>`;
 }
-function paySalary(id) { finance.salariesPaid[id] = true; render(); toast("اتصرف راتب " + tch(id).name); }
-function payAll() { teachers.forEach(t => finance.salariesPaid[t.id] = true); render(); toast("كل الرواتب اتصرفت"); }
+function paySalary(id) { finance.salariesPaid[id] = true; saveDemo(); render(); toast("اتصرف راتب " + tch(id).name); }
+function payAll() { teachers.forEach(t => finance.salariesPaid[t.id] = true); saveDemo(); render(); toast("كل الرواتب اتصرفت"); }
 
 function adminMoney() {
   setHead("التحصيل والاشتراكات", "مين دفع ومين متأخر — على مستوى كل السناتر");
@@ -1271,15 +1401,15 @@ function adminMoney() {
         ${students.slice().sort((a, b) => a.sub.due - b.sub.due).map(s => {
           const ss = subStatus(s);
           return `<tr>
-            <td><div class="row" style="gap:8px">${s.photo ? `<img class="avatar sm" src="${s.photo}" alt="">` : `<div class="mono" style="width:30px;height:30px;font-size:12px">${initials(s.name)}</div>`}<div class="small b">${s.name}</div></div></td>
-            <td class="tiny">${cen(s.center).name}</td>
-            <td class="tiny">${yr(s.year).name}</td>
+            <td><div class="row" style="gap:8px">${s.photo ? `<img class="avatar sm" src="${s.photo}" alt="">` : `<div class="mono" style="width:30px;height:30px;font-size:12px">${esc(initials(s.name))}</div>`}<div class="small b">${esc(s.name)}</div></div></td>
+            <td class="tiny">${esc(cen(s.center).name)}</td>
+            <td class="tiny">${esc(yr(s.year).name)}</td>
             <td class="num small b">${s.sub.amount}</td>
             <td class="tiny">${fmtDate(s.sub.due)}</td>
             <td><span class="pill ${ss.cls}">${ss.label}</span></td>
             <td><div class="row" style="gap:6px;justify-content:flex-end">
               ${!isPaid(s) ? `<button class="btn sm" onclick="openComposer('${s.id}','renewal')">تذكير</button>` : ""}
-              <button class="btn sm ${isPaid(s) ? "" : "silver"}" onclick="collect('${s.id}')">${isPaid(s) ? "مدفوع" : "تحصيل"}</button>
+              <button class="btn sm ${isPaid(s) ? "" : "silver"}" ${isPaid(s) ? "disabled" : ""} onclick="collect('${s.id}')">${isPaid(s) ? "مدفوع" : "تحصيل"}</button>
             </div></td>
           </tr>`;
         }).join("")}
@@ -1293,7 +1423,7 @@ function adminMoney() {
       <div class="card">
         <div class="card-h"><h3>المتأخرين</h3><span class="pill bad">${late.length}</span></div>
         ${late.length ? late.map(s => `<div class="row between" style="padding:9px 0;border-bottom:1px dashed #24242a">
-          <div><div class="small b">${s.name}</div><div class="tiny muted2">${subStatus(s).label} · ${money(s.sub.amount)}</div></div>
+          <div><div class="small b">${esc(s.name)}</div><div class="tiny muted2">${subStatus(s).label} · ${money(s.sub.amount)}</div></div>
           <button class="btn sm" onclick="openComposer('${s.id}','renewal')">تذكير</button>
         </div>`).join("") : `<div class="empty">مفيش متأخرين 🎉</div>`}
       </div>
@@ -1301,10 +1431,13 @@ function adminMoney() {
   </div>`;
 }
 function collect(sid) {
-  const s = stu(sid);
-  s.sub.paid.push(new Date()); s.sub.due = offDays(30);
+  const s = stu(sid), p = subOf(s, s.year);
+  if (isPaid(s) || !p) return;
+  const start = new Date(Math.max(Date.now(), new Date(p.end).getTime()));
+  const end = new Date(start); end.setDate(end.getDate() + DURATIONS[p.duration].days);
+  s.sub.paid.push(new Date()); s.sub.due = end; p.start = new Date(Math.min(Date.now(), new Date(p.start).getTime())); p.end = end;
   finance.months[5].v += s.sub.amount;
-  render(); toast("تم تحصيل " + money(s.sub.amount) + " من " + s.name);
+  saveDemo(); render(); toast("تم تسجيل تحصيل تجريبي: " + money(s.sub.amount) + " من " + s.name);
 }
 
 /* ===================== TEACHER ===================== */
@@ -1335,9 +1468,9 @@ function teacherDashboard() {
           <button class="btn sm" onclick="go('years')">الكل</button></div>
         <div class="grid g3">
           ${ys.map(y => `<div class="yr-card" onclick="openYear('${y.id}')">
-            <div class="row between"><span class="pill silver">${y.name}</span><span class="tiny muted2">${yearStudents(y.id).length} طالب</span></div>
+            <div class="row between"><span class="pill silver">${esc(y.name)}</span><span class="tiny muted2">${yearStudents(y.id).length} طالب</span></div>
             <div class="b" style="margin:10px 0 4px">${yearContent(y.id).length} عنصر محتوى</div>
-            <div class="tiny muted2">${y.days} · ${y.time} · ${y.room}</div>
+            <div class="tiny muted2">${y.days} · ${y.time} · ${esc(y.room)}</div>
             <div class="bar" style="margin-top:10px"><i style="width:${Math.min(100, yearContent(y.id).length * 18)}%"></i></div>
           </div>`).join("")}
         </div>
@@ -1349,7 +1482,7 @@ function teacherDashboard() {
         ${ys[0] ? heatmapHTML(ys[0].id, 7) : ""}
         <div class="alert warn" style="margin-top:14px">
           <div class="ic"><svg class="icon"><use href="#i-brain"/></svg></div>
-          <div><b>${weak.topic} أضعف موضوع (${weak.avg}%)</b>
+          <div><b>${esc(weak.topic)} أضعف موضوع (${weak.avg}%)</b>
             <p>${ys[0] ? yearStudents(ys[0].id).filter(s => s.mastery[weak.topic] < 45).length : 0} طالب تحت 45% — يستحق إعادة شرح في الحصة الجاية.</p></div>
         </div>
       </div>
@@ -1361,8 +1494,8 @@ function teacherDashboard() {
         ${ys.flatMap(y => yearContent(y.id).map(c => ({ c, y }))).sort((a, b) => b.c.date - a.c.date).slice(0, 4).map(({ c, y }) => `
           <div class="row" style="padding:9px 0;border-bottom:1px dashed #24242a;cursor:pointer" onclick="${c.type === "video" ? `openLesson('${c.id}')` : `openYear('${y.id}')`}">
             <div class="play-btn" style="width:30px;height:30px"><svg class="icon" style="width:14px;height:14px"><use href="#${contentIcon(c.type)}"/></svg></div>
-            <div style="flex:1;min-width:0"><div class="small b" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c.title}</div>
-              <div class="tiny muted2">${y.name} · ${fmtShort(c.date)}</div></div>
+            <div style="flex:1;min-width:0"><div class="small b" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.title)}</div>
+              <div class="tiny muted2">${esc(y.name)} · ${fmtShort(c.date)}</div></div>
             <span class="pill tiny">${contentLabel(c.type)}</span>
           </div>`).join("")}
       </div>
@@ -1371,8 +1504,8 @@ function teacherDashboard() {
         <div class="card-h"><h3>طلاب محتاجين متابعة</h3><span class="pill warn">${ss.filter(s => avgMastery(s) < 60).length}</span></div>
         ${ss.slice().sort((a, b) => avgMastery(a) - avgMastery(b)).slice(0, 5).map(s => `
           <div class="row between" style="padding:8px 0;border-bottom:1px dashed #24242a">
-            <div class="row" style="gap:8px">${s.photo ? `<img class="avatar sm" src="${s.photo}" alt="">` : `<div class="mono" style="width:30px;height:30px;font-size:12px">${initials(s.name)}</div>`}
-              <div><div class="small">${s.name}</div><div class="tiny muted2">${yr(s.year).name}</div></div></div>
+            <div class="row" style="gap:8px">${s.photo ? `<img class="avatar sm" src="${s.photo}" alt="">` : `<div class="mono" style="width:30px;height:30px;font-size:12px">${esc(initials(s.name))}</div>`}
+              <div><div class="small">${esc(s.name)}</div><div class="tiny muted2">${esc(yr(s.year).name)}</div></div></div>
             <div class="row"><span class="pill ${avgMastery(s) < 50 ? "bad" : "warn"}">${avgMastery(s)}%</span>
               <button class="btn sm" onclick="openComposer('${s.id}','report')">رسالة</button></div>
           </div>`).join("")}
@@ -1402,9 +1535,9 @@ function teacherYearsView() {
   byId("view").innerHTML = `
   <div class="grid g3" style="margin-bottom:18px">
     ${ys.map(y => `<div class="card">
-      <div class="row between"><span class="pill silver">${y.name}</span><span class="pill">${money(y.price)} / شهر</span></div>
-      <div class="b" style="margin:12px 0 6px;font-size:17px">${y.name} — ${t.subject}</div>
-      <div class="tiny muted2">${y.days} · ${y.time} · ${y.room}</div>
+      <div class="row between"><span class="pill silver">${esc(y.name)}</span><span class="pill">${money(y.price)} / شهر</span></div>
+      <div class="b" style="margin:12px 0 6px;font-size:17px">${esc(y.name)} — ${esc(t.subject)}</div>
+      <div class="tiny muted2">${y.days} · ${y.time} · ${esc(y.room)}</div>
       <div class="hr"></div>
       <div class="grid g3" style="gap:8px;text-align:center">
         <div><div class="b">${yearStudents(y.id).length}</div><div class="tiny muted2">طالب</div></div>
@@ -1419,7 +1552,7 @@ function teacherYearsView() {
     <div class="card-h"><h3>سنوات مدرسين تانيين</h3><span class="pill bad">مقفولة</span></div>
     <div class="grid g2">
       ${others.map(y => `<div class="locked"><svg class="icon" style="width:16px;height:16px"><use href="#i-lock"/></svg>
-        <div><b class="small" style="color:var(--text)">${y.name} — ${tch(y.teacher).name}</b><br>مش من حقك ترفع عليها أو تعدل محتواها</div></div>`).join("")}
+        <div><b class="small" style="color:var(--text)">${esc(y.name)} — ${esc(tch(y.teacher).name)}</b><br>مش من حقك ترفع عليها أو تعدل محتواها</div></div>`).join("")}
     </div>
   </div>`;
 }
@@ -1441,14 +1574,16 @@ function createYear() {
   const t = me();
   const id = "y" + (years.length + 1);
   years.push({ id, teacher: t.id, name: byId("nyName").value, price: Number(byId("nyPrice").value) || 400,
-    topics: (byId("nyTopics").value || "المنهج").split(",").map(x => x.trim()).filter(Boolean),
-    days: "لسه", time: "لسه", room: "—" });
-  closeModal(); render(); toast("اتضافت السنة — ابدأ ارفع محتواها");
+    topics: [...new Set(byId("nyTopics").value.split(/[,،]/).map(x => x.trim()).filter(Boolean).concat(byId("nyTopics").value.replace(/[,،\s]/g, "") ? [] : ["المنهج"]))],
+    days: "لسه", time: "لسه", room: "—", groups: [] });
+  saveDemo(); closeModal(); render(); toast("اتضافت السنة — ابدأ ارفع محتواها");
 }
 
 function teacherYear() {
+  if (S.route.params.id && !canManageCourse(S.route.params.id)) { go("years"); return; }
   const isAdmin = S.session.role === "admin";
   const y = yr(S.route.params.id) || (isAdmin ? years[0] : teacherYears(me().id)[0]);
+  if (!y) { go(isAdmin ? "centers" : "years"); return; }
   const t = tch(y.teacher);
   const mine = isAdmin || y.teacher === S.session.id;
   const list = yearContent(y.id);
@@ -1478,7 +1613,7 @@ function teacherYear() {
           ${list.length ? list.map(c => `<div class="lesson-card" onclick="${c.type === "video" ? `openLesson('${c.id}')` : c.type === "quiz" ? `go('quizcode',{id:'${c.id}'})` : `fileInfo('${c.id}')`}">
             <div class="play-btn"><svg class="icon" style="width:15px;height:15px"><use href="#${contentIcon(c.type)}"/></svg></div>
             <div style="flex:1;min-width:0">
-              <div class="b small">${c.title}</div>
+              <div class="b small">${esc(c.title)}</div>
               <div class="tiny muted2">${fmtShort(c.date)} · ${c.type === "video" ? c.dur : c.type === "file" ? c.size + " · " + c.pages + " صفحة" : c.questions + " أسئلة"} · ${c.views} مشاهدة${c.group ? " · " + c.group : ""}</div>
             </div>
             ${c.type === "quiz" ? `<span class="pill silver" dir="ltr" style="font-weight:800;letter-spacing:.08em">${c.code}</span>` : ""}
@@ -1496,8 +1631,8 @@ function teacherYear() {
           <tr><th>الطالب</th><th>المجموعة</th><th>الاشتراك</th><th>ينتهي</th><th>الحالة</th><th></th></tr>
           ${subs.map(s => { const x = subOf(s, y.id), st = subLabel(x);
             return `<tr>
-            <td><div class="row" style="gap:8px">${s.photo ? `<img class="avatar sm" src="${s.photo}" alt="">` : `<div class="mono" style="width:30px;height:30px;font-size:12px">${initials(s.name)}</div>`}
-              <div><div class="small b">${s.name}</div><div class="tiny muted2" dir="ltr">${s.phone}</div></div></div></td>
+            <td><div class="row" style="gap:8px">${s.photo ? `<img class="avatar sm" src="${s.photo}" alt="">` : `<div class="mono" style="width:30px;height:30px;font-size:12px">${esc(initials(s.name))}</div>`}
+              <div><div class="small b">${esc(s.name)}</div><div class="tiny muted2" dir="ltr">${esc(s.phone)}</div></div></div></td>
             <td class="small">${s.group || "—"}</td>
             <td class="small">${money(x.amount)}<div class="tiny muted2">${DURATIONS[x.duration].label}</div></td>
             <td class="tiny">${fmtShort(x.end)}</td>
@@ -1510,10 +1645,10 @@ function teacherYear() {
 
     <div class="grid" style="gap:18px">
       <div class="card">
-        <div class="card-h"><h3 style="font-size:17px">بيانات الكورس</h3><span class="pill silver">${t.subject}</span></div>
-        <div class="stat-line"><span class="small muted">المدرس</span><b class="small">${t.name}</b></div>
+        <div class="card-h"><h3 style="font-size:17px">بيانات الكورس</h3><span class="pill silver">${esc(t.subject)}</span></div>
+        <div class="stat-line"><span class="small muted">المدرس</span><b class="small">${esc(t.name)}</b></div>
         <div class="stat-line"><span class="small muted">الميعاد</span><b class="small">${y.days} · ${y.time}</b></div>
-        <div class="stat-line"><span class="small muted">القاعة</span><b class="small">${y.room}</b></div>
+        <div class="stat-line"><span class="small muted">القاعة</span><b class="small">${esc(y.room)}</b></div>
         <div class="stat-line"><span class="small muted">سعر الاشتراك</span><b class="small">${money(y.price)} / شهر</b></div>
         <div class="stat-line"><span class="small muted">مدة الاشتراك</span><b class="small">شهر أو ترم</b></div>
         <div class="hr"></div>
@@ -1529,7 +1664,7 @@ function teacherYear() {
         <div class="grid g3" style="gap:10px;margin-top:14px">
           ${weak.slice(0, 3).map((w, i) => `<div style="padding:12px;border:1px solid var(--line);border-radius:12px;background:#111114">
             <div class="row between"><span class="tiny muted2">${i === 0 ? "أضعف موضوع" : "موضوع ضعيف"}</span><span class="pill ${w.avg < 50 ? "bad" : "warn"}">${w.avg}%</span></div>
-            <div class="b" style="margin:6px 0">${w.topic}</div>
+            <div class="b" style="margin:6px 0">${esc(w.topic)}</div>
             <div class="bar ${w.avg < 50 ? "bad" : "warn"}"><i style="width:${w.avg}%"></i></div>
           </div>`).join("")}
         </div>
@@ -1540,9 +1675,10 @@ function teacherYear() {
 
 /* ---------- إضافة طالب جوه الكورس (ده اللي بيعمله مشترك) ---------- */
 function addStudentModal(yid) {
+  if (!canManageCourse(yid)) return;
   const y = yr(yid), t = tch(y.teacher);
   openModal(`
-    <div class="card-h"><div><h3>أضف طالب في الكورس</h3><div class="sub">${y.name} — ${t.subject} · ${t.name}</div></div>
+    <div class="card-h"><div><h3>أضف طالب في الكورس</h3><div class="sub">${esc(y.name)} — ${esc(t.subject)} · ${esc(t.name)}</div></div>
       <button class="btn sm" onclick="closeModal()"><svg class="icon"><use href="#i-x"/></svg></button></div>
     <div class="grid" style="gap:12px;margin-top:10px">
       <div class="grid g2" style="gap:12px">
@@ -1565,10 +1701,13 @@ function addStudentModal(yid) {
 }
 function createStudentInCourse(yid) {
   const y = yr(yid);
-  const name = byId("nsName").value.trim() || "طالب جديد";
-  const mobile = byId("nsMobile").value.trim() || "0100 000 0000";
-  const guardian = byId("nsGuardian").value.trim() || "ولي أمر " + name.split(" ")[0];
-  const amount = Number(byId("nsAmount").value) || y.price;
+  if (!canManageCourse(yid)) return;
+  const name = byId("nsName").value.trim(), mobile = mobileInput(byId("nsMobile").value);
+  const guardian = mobileInput(byId("nsGuardian").value), amountInput = byId("nsAmount").value, amount = Number(amountInput);
+  if (!name) return fieldErr("nsName", "اكتب اسم الطالب");
+  if (!validMobile(mobile) || accounts.some(a => a.user === mobile)) return fieldErr("nsMobile", "اكتب رقم موبايل مصري صالح ومش مستخدم في حساب تاني");
+  if (!validMobile(guardian)) return fieldErr("nsGuardian", "اكتب رقم ولي أمر مصري صالح");
+  if (!amountInput || !Number.isFinite(amount) || amount < 0) return fieldErr("nsAmount", "اكتب قيمة اشتراك صالحة");
   const dur = byId("nsDur").value;
   const group = byId("nsGroup").value || null;
   const start = new Date();
@@ -1576,37 +1715,39 @@ function createStudentInCourse(yid) {
   const id = "s" + (students.length + 1);
   const mastery = {}; y.topics.forEach(tp => { mastery[tp] = 40 + Math.round(seeded(hash(id + tp))() * 30); });
   students.push({ id, name, center: tch(y.teacher).center, teacher: y.teacher, year: yid, photo: null,
-    parent: guardian, phone: mobile, guardianPhone: mobile, present: 0, absent: 0, mastery, quizzes: [], group,
+    parent: "ولي أمر " + name.split(" ")[0], phone: mobile, guardianPhone: guardian, present: 0, absent: 0, mastery, quizzes: [], group,
     subs: [{ year: yid, amount, duration: dur, start, end, group }],
     sub: { amount, due: end, paid: [start] } });
-  closeModal();
+  accounts.push({ id, role: "student", user: mobile, pass: "student123", name, title: y.name });
+  saveDemo(); closeModal();
   S.route = { name: "year", params: { id: yid } };
   render();
   openModal(`
     <div class="card-h"><h3>تم الاشتراك</h3><button class="btn sm" onclick="closeModal()"><svg class="icon"><use href="#i-x"/></svg></button></div>
     <div class="row" style="gap:12px;margin:14px 0">
-      <div class="mono" style="width:46px;height:46px">${initials(name)}</div>
-      <div><div class="b">${name}</div><div class="tiny muted2">${y.name} · ${y.subject || tch(y.teacher).subject} · ${group || "من غير مجموعة"}</div></div>
+      <div class="mono" style="width:46px;height:46px">${esc(initials(name))}</div>
+      <div><div class="b">${esc(name)}</div><div class="tiny muted2">${esc(y.name)} · ${esc(y.subject || tch(y.teacher).subject)} · ${group || "من غير مجموعة"}</div></div>
     </div>
     <div class="stat-line"><span class="small muted">الاشتراك</span><b class="small">${money(amount)} — ${DURATIONS[dur].label}</b></div>
     <div class="stat-line"><span class="small muted">بينتهي</span><b class="small">${fmtDate(end)}</b></div>
     <div class="stat-line"><span class="small muted">دخول الطالب</span><b class="small" dir="ltr">${mobile} / student123</b></div>
     <div class="alert ok" style="margin-top:12px"><div class="ic"><svg class="icon"><use href="#i-check"/></svg></div>
-      <div><b class="small">محتوى الكورس اتفتح له</b><p class="tiny">${yearContent(yid).length} عنصر في ${y.name} — وأي حاجة بره الكورس هتظهر له مقفولة.</p></div></div>
+      <div><b class="small">محتوى الكورس اتفتح له</b><p class="tiny">${yearContent(yid).length} عنصر في ${esc(y.name)} — وأي حاجة بره الكورس هتظهر له مقفولة.</p></div></div>
     <div class="row" style="margin-top:14px"><button class="btn" onclick="closeModal()">تمام</button>
-      <button class="btn silver" onclick="closeModal();openComposer('${id}','attendance')">ابعتله رسالة ترحيب</button></div>`);
+      <button class="btn silver" onclick="closeModal();openComposer('${id}','custom')">اكتب رسالة ترحيب تجريبية</button></div>`);
   toast("اتضاف " + name + " كمشترك في " + y.name);
 }
 
 /* ---------- كود الكويز ---------- */
 function teacherQuizCode() {
-  const q = ctn(S.route.params.id) || content.find(c => c.type === "quiz");
+  const q = ctn(S.route.params.id);
+  if (!q || !canManageCourse(q.year)) { go(S.session.role === "admin" ? "centers" : "years"); return; }
   const y = yr(q.year), t = tch(y.teacher);
   const subs = courseStudents(q.year);
   const opened = subs.filter(s => quizUnlocked(s.id, q.id));
   setHead("كود الكويز", q.title + " · " + y.name + " · " + t.name);
   setActions(`<button class="btn" onclick="go('year',{id:'${y.id}'})">رجوع للكورس</button>
-    <button class="btn silver" onclick="go('quiz',{id:'${q.id}'})">شغّل الكويز</button>`);
+    <button class="btn silver" onclick="startQuizItem(null,'${q.id}')">شغّل الكويز</button>`);
   byId("view").innerHTML = `
   <div class="grid" style="grid-template-columns:1fr 1fr;align-items:start">
     <div class="grid" style="gap:18px">
@@ -1624,9 +1765,9 @@ function teacherQuizCode() {
       </div>
       <div class="card">
         <div class="card-h"><h3 style="font-size:17px">الكويز</h3></div>
-        <div class="stat-line"><span class="small muted">العنوان</span><b class="small">${q.title}</b></div>
-        <div class="stat-line"><span class="small muted">الكورس</span><b class="small">${y.name} — ${t.subject}</b></div>
-        <div class="stat-line"><span class="small muted">الموضوع</span><b class="small">${q.topic || y.topics[0]}</b></div>
+        <div class="stat-line"><span class="small muted">العنوان</span><b class="small">${esc(q.title)}</b></div>
+        <div class="stat-line"><span class="small muted">الكورس</span><b class="small">${esc(y.name)} — ${esc(t.subject)}</b></div>
+        <div class="stat-line"><span class="small muted">الموضوع</span><b class="small">${esc(q.topic || y.topics[0])}</b></div>
         <div class="stat-line"><span class="small muted">عدد الأسئلة</span><b class="small">${q.questions}</b></div>
         <div class="stat-line"><span class="small muted">اتفتح بواسطة</span><b class="small">${opened.length} من ${subs.length} مشترك</b></div>
       </div>
@@ -1635,19 +1776,19 @@ function teacherQuizCode() {
     <div class="card">
       <div class="card-h"><div><h3>وزّع الكود</h3><div class="sub">رسالة جاهزة فيها الكود</div></div>
         <span class="pill ok">${opened.length} فتحوه</span></div>
-      <div class="hint" style="margin:0 0 12px;font-size:14px">كويز «${q.title}» — ${y.name}
+      <div class="hint" style="margin:0 0 12px;font-size:14px">كويز «${esc(q.title)}» — ${esc(y.name)}
 كود الكويز: ${q.code}
 افتحه من المنصة واكتب الكود.</div>
       <div class="row wrap" style="gap:8px">
         <button class="btn silver" onclick="copyCode('${q.id}')"><svg class="icon"><use href="#i-file"/></svg> انسخ الكود</button>
-        <button class="btn" onclick="shareCode('${q.id}')"><svg class="icon"><use href="#i-chat"/></svg> ابعت للمشتركين واتساب</button>
+        <button class="btn" onclick="shareCode('${q.id}')"><svg class="icon"><use href="#i-chat"/></svg> محاكاة توزيع الكود</button>
       </div>
-      <div class="tiny muted2" style="margin-top:10px">الرسالة بتوصل لـ ${subs.length} ولي أمر على واتساب — من غير ما ينزّلوا أي أبليكيشن.</div>
+      <div class="tiny muted2" style="margin-top:10px">توزيع تجريبي في سجل الرسائل، من غير إرسال على واتساب.</div>
     </div>
     <div class="card">
       <div class="card-h"><h3>مين فتح الكويز</h3><span class="pill">${subs.length} مشترك</span></div>
       <table><tr><th>الطالب</th><th>المجموعة</th><th>الكود</th></tr>
-        ${subs.map(s => `<tr><td class="small b">${s.name}</td><td class="tiny muted2">${s.group || "—"}</td>
+        ${subs.map(s => `<tr><td class="small b">${esc(s.name)}</td><td class="tiny muted2">${s.group || "—"}</td>
           <td>${quizUnlocked(s.id, q.id) ? `<span class="pill ok">اتفتح</span>` : `<span class="pill">لسه</span>`}</td></tr>`).join("")}
       </table>
     </div>
@@ -1657,55 +1798,85 @@ function teacherQuizCode() {
 function copyCode(id) {
   const code = ctn(id).code;
   const done = () => toast("اتنسخ الكود: " + code);
-  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, done);
-  else done();
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, () => toast("النسخ التلقائي مش متاح. انسخ الكود من المربع."));
+  else toast("النسخ التلقائي مش متاح. انسخ الكود من المربع.");
 }
 function shareCode(id) {
-  const q = ctn(id), y = yr(q.year), subs = courseStudents(q.year);
+  const q = ctn(id), y = yr(q.year), subs = courseStudents(q.year).filter(s => itemAccess(s,q) === "ok");
   subs.forEach(s => pushMsg(s.id, "custom", "كويز «" + q.title + "» — " + y.name + "\nكود الكويز: " + q.code + "\nافتحه من المنصة واكتب الكود."));
-  toast("اتبعت الكود لـ " + subs.length + " ولي أمر على واتساب");
+  toast("اتسجلت محاكاة توزيع الكود لـ " + subs.length + " ولي أمر");
 }
 function newCode(id) {
-  ctn(id).code = genCode(); CODE_MAP = {}; saveCodes(); render();
+  const q = ctn(id), old = q.code;
+  do { q.code = genCode(); } while (q.code === old);
+  Object.keys(CODE_MAP).filter(k => k.endsWith(":" + id)).forEach(k => delete CODE_MAP[k]);
+  saveCodes(); saveDemo(); render();
   toast("كود جديد: " + ctn(id).code + " — الكود القديم بقى ملغي");
 }
 
 function uploadModal(yid) {
+  if (!canManageCourse(yid)) return;
+  const sources = yearContent(yid).filter(c => c.type === "video" && Array.isArray(c.questions) && c.questions.length && !c.packDemo && !c.group);
   openModal(`
-    <div class="card-h"><div><h3>رفع محتوى</h3><div class="sub">${yr(yid).name} — بيتضاف لسنتك بس</div></div>
+    <div class="card-h"><div><h3>رفع محتوى</h3><div class="sub">${esc(yr(yid).name)} — بيتضاف لسنتك بس</div></div>
       <button class="btn sm" onclick="closeModal()"><svg class="icon"><use href="#i-x"/></svg></button></div>
     <div class="grid" style="gap:12px;margin-top:8px">
       <label class="small muted">النوع
-        <select id="upType" style="width:100%;margin-top:5px"><option value="video">فيديو حصة</option><option value="file">ملف / مذكرة</option><option value="quiz">كويز</option></select></label>
+        <select id="upType" onchange="updateUploadFields()" style="width:100%;margin-top:5px"><option value="video">فيديو حصة</option><option value="file">ملف / مذكرة</option><option value="quiz">كويز</option></select></label>
       <label class="small muted">العنوان<input id="upTitle" type="text" style="width:100%;margin-top:5px" placeholder="مثال: التفاضل — قاعدة السلسلة"></label>
       <label class="small muted">الموضوع
-        <select id="upTopic" style="width:100%;margin-top:5px">${yr(yid).topics.map(t => `<option>${t}</option>`).join("")}</select></label>
+        <select id="upTopic" style="width:100%;margin-top:5px">${yr(yid).topics.map(t => `<option>${esc(t)}</option>`).join("")}</select></label>
       <label class="small muted">تخصيص لمجموعة (اختياري)
         <select id="upGroup" style="width:100%;margin-top:5px"><option value="">كل المشتركين في الكورس</option>
           ${yr(yid).groups.map(g => `<option>${g}</option>`).join("")}</select></label>
+      <label id="upFileWrap" class="small muted">ملف الفيديو أو المذكرة (لحد 100 ميجا)<input id="upFile" type="file" accept="video/mp4,video/webm" style="width:100%;margin-top:5px"></label>
+      <div id="upQuizWrap" hidden>
+        <label class="small muted">مصدر الأسئلة<select id="upQuizSource" onchange="updateUploadFields()" style="width:100%;margin:5px 0"><option value="">اكتب سؤال جديد</option>${sources.map(c => `<option value="${c.id}">${esc(c.title)}</option>`).join("")}</select></label>
+        <div id="upCustomQuiz"><label class="small muted">السؤال<input id="upQuestion" type="text" style="width:100%"></label><label class="small muted">الإجابة الصح<input id="upCorrect" type="text" style="width:100%"></label><label class="small muted">إجابة غلط ١<input id="upWrong1" type="text" style="width:100%"></label><label class="small muted">إجابة غلط ٢<input id="upWrong2" type="text" style="width:100%"></label></div>
+      </div>
       <div class="locked"><svg class="icon" style="width:16px;height:16px"><use href="#i-lock"/></svg> المحتوى بيتسجل باسمك على الكورس ده — والمشتركين فيه بس هما اللي يفتحوه.</div>
       <button class="btn silver" onclick="createContent('${yid}')"><svg class="icon"><use href="#i-plus"/></svg> ارفع</button>
     </div>`);
 }
-function createContent(yid) {
+function updateUploadFields() {
   const type = byId("upType").value;
-  const title = byId("upTitle").value.trim() || "محتوى جديد";
-  const topic = byId("upTopic").value;
-  const id = "ct" + (content.length + 1);
-  const group = byId("upGroup") ? (byId("upGroup").value || null) : null;
-  const base = { id, year: yid, type, title, date: new Date(), views: 0, group };
-  if (type === "video") Object.assign(base, { dur: "45 دقيقة", size: "350 ميجا", summary: null, questions: null, cards: null, topic });
-  if (type === "file") Object.assign(base, { size: "1.5 ميجا", pages: 12 });
+  byId("upFileWrap").hidden = type === "quiz";
+  byId("upQuizWrap").hidden = type !== "quiz";
+  byId("upCustomQuiz").hidden = !!byId("upQuizSource").value;
+  byId("upFile").accept = type === "file" ? "application/pdf,.pdf" : "video/mp4,video/webm";
+}
+async function createContent(yid) {
+  if (!canManageCourse(yid)) return;
+  const type = byId("upType").value, title = byId("upTitle").value.trim(), topic = byId("upTopic").value;
+  if (!title) return fieldErr("upTitle", "اكتب عنوان المحتوى");
+  const id = "ct" + (content.length + 1), group = byId("upGroup").value || null;
+  const base = { id, year: yid, type, title, date: new Date(), views: 0, group, topic };
   if (type === "quiz") {
-    const vids = yearContent(yid).filter(c => c.type === "video");
-    Object.assign(base, { questions: 5, from: vids.length ? vids[vids.length - 1].id : null, topic, code: genCode() });
+    const src = ctn(byId("upQuizSource").value);
+    const qs = src?.questions?.slice(0,5) || [];
+    if (!qs.length) {
+      const q = byId("upQuestion").value.trim(), correct = byId("upCorrect").value.trim();
+      const o1 = byId("upWrong1").value.trim(), o2 = byId("upWrong2").value.trim();
+      if (!q || !correct || !o1 || !o2 || new Set([correct,o1,o2]).size !== 3) return fieldErr("upQuestion", "اكتب سؤال و٣ إجابات مختلفة");
+      qs.push({q, opts:[o1, correct, o2], a:1, why:"الإجابة الصح: " + correct});
+    }
+    Object.assign(base, { questions:qs.length, quizQuestions:qs, from:src?.id || null, topic:src?.topic || topic, code:genCode() });
+  } else {
+    const file = byId("upFile").files[0];
+    const types = type === "file" ? ["application/pdf"] : ["video/mp4", "video/webm"];
+    if (!file || !types.includes(file.type) || !file.size || file.size > 100 * 1024 * 1024) return fieldErr("upFile", "اختار " + (type === "file" ? "ملف PDF" : "فيديو MP4 أو WebM") + " لحد 100 ميجا");
+    if (type === "file" && await file.slice(0, 5).text() !== "%PDF-") return fieldErr("upFile", "الملف مش PDF صالح");
+    const btn = document.querySelector('#modalBox button[onclick^="createContent"]');
+    if (!btn || btn.disabled) return;
+    btn.disabled = true;
+    try { await mediaRequest("readwrite", store => store.put(file, id)); }
+    catch (e) { btn.disabled = false; return toast("المتصفح ما قدرش يحفظ الملف. جرّب ملف أصغر أو افتح النسخة خارج التصفح الخاص."); }
+    Object.assign(base, { media:file.name, size:(file.size/1048576).toFixed(2) + " ميجا" });
+    if (type === "video") Object.assign(base, { dur:"ملف محلي", summary:null, questions:null, cards:null });
   }
-  content.push(base);
-  closeModal();
-  if (type === "quiz") { go("quizcode", { id }); toast("الكويز اتضاف بكود " + base.code + " — وزّعه على الطلاب"); return; }
-  S.route = { name: "year", params: { id: yid } };
-  render();
-  toast("اترفع: " + title + " — على " + yr(yid).name + (group ? " · " + group : ""));
+  content.push(base); saveDemo(); closeModal();
+  if (type === "quiz") { go("quizcode", {id}); toast("الكويز اتضاف بكود " + base.code); return; }
+  go("year", {id:yid}); toast("اتحفظ على المتصفح: " + title);
 }
 
 function openLesson(id) {
@@ -1714,13 +1885,12 @@ function openLesson(id) {
 function fileInfo(id) {
   const c = ctn(id);
   if (S.session.role === "student" && itemAccess(me(), c) !== "ok") { lockModal(c); return; }
-  openModal(`<div class="card-h"><h3>${c.title}</h3><button class="btn sm" onclick="closeModal()"><svg class="icon"><use href="#i-x"/></svg></button></div>
+  openModal(`<div class="card-h"><h3>${esc(c.title)}</h3><button class="btn sm" onclick="closeModal()"><svg class="icon"><use href="#i-x"/></svg></button></div>
     <div class="row" style="gap:16px;margin:16px 0">
       <div class="play-btn" style="width:56px;height:56px"><svg class="icon"><use href="#i-file"/></svg></div>
-      <div><div class="b">ملف PDF</div><div class="tiny muted2">${c.size} · ${c.pages} صفحة · ${c.views} تحميل</div></div>
+      <div><div class="b">ملف PDF</div><div class="tiny muted2">${c.size}${c.pages ? " · " + c.pages + " صفحة" : ""} · ${c.views} تحميل</div></div>
     </div>
-    <div class="small muted">بيتم فتح الملف في المتصفح، والطالب يقدر يحمّله على تليفونه ويتابع منه.</div>
-    <button class="btn silver" style="margin-top:16px" onclick="closeModal();toast('بدأ تحميل الملف')">تحميل الملف</button>`);
+    ${c.media ? `<div class="small muted">الملف محفوظ محليًا في المتصفح ده.</div><button class="btn silver" style="margin-top:16px" onclick="downloadMedia('${c.id}')">تحميل الملف</button>` : `<div class="small muted">ده عنصر تجريبي، مفيش ملف PDF مرفق.</div>`}`);
 }
 
 /* ===================== LESSON + PACK ===================== */
@@ -1730,41 +1900,30 @@ function packOf(c) {
 }
 function genPack(id) {
   const c = ctn(id);
-  if (S.ui.packState[id] === "running") return;
-  S.ui.packState[id] = "running";
-  render();
-  const steps = ["transcript", "summary", "questions", "cards"];
-  steps.forEach((s, i) => setTimeout(() => {
-    const cur = byId("step-" + s); if (cur) cur.className = "step done";
-    const nx = byId("step-" + steps[i + 1]); if (nx) nx.className = "step run";
-  }, 650 * (i + 1)));
+  if (!c || !canManageCourse(c.year) || S.ui.packState[id] === "running") return;
+  S.ui.packState[id] = "running"; render();
   setTimeout(() => {
     if (!c.summary) {
-      const y = yr(c.year);
-      c.summary = [
-        "الحصة اتفرغت من التسجيل الصوتي: " + c.title + ". المدرس بدأ بربط الحصة باللي قبلها وشرح الفكرة العامة قبل الدخول في التفاصيل.",
-        "بعد كده اتشرح المحتوى الأساسي خطوة بخطوة مع أمثلة على السبورة، واتناقشت الأخطاء الشائعة اللي بتتكرر في الامتحان في الموضوع ده (" + (c.topic || y.topics[0]) + ").",
-        "آخر 10 دقايق كانت أسئلة من الطلبة ومراجعة سريعة، والمدرس حدد الواجب والموضوع اللي هيبدأ بيه الحصة الجاية."
-      ];
-      const src = content.find(x => x.questions && x.questions.length);
-      c.questions = src.questions.slice(0, 8).map(q => ({ ...q }));
-      c.cards = src.cards.slice(0, 6).map(x => ({ ...x }));
+      c.packDemo = true;
+      c.summary = ["عنوان الحصة: " + c.title + ". الموضوع: " + (c.topic || yr(c.year).topics[0]) + ".", "راجع تعاريف الموضوع واكتب مثال محلول من ملاحظات الحصة.", "دوّن أي نقطة محتاج تسأل المدرس عنها. القالب ده مش تفريغ أو تلخيص للتسجيل."];
+      c.questions = [{ q:"إيه اللي تراجعه بعد الحصة؟", opts:["التعاريف ومثال محلول","عنوان الملف بس","موعد الحصة بس"], a:0, why:"اكتب تعريف ومثال من ملاحظاتك." }];
+      c.cards = [{ q:"إيه موضوع المراجعة؟", a:c.topic || yr(c.year).topics[0] }, { q:"إزاي تراجع؟", a:"اكتب تعريف ومثال وسؤال للمدرس." }];
     }
-    S.ui.packState[id] = "ready";
-    render();
-    toast("الحزمة جاهزة: ملخص + " + c.questions.length + " سؤال + " + c.cards.length + " فلاش كارد");
-  }, 650 * steps.length + 400);
+    S.ui.packState[id] = "ready"; saveDemo();
+    if (S.session && S.route.params.id === id) { render(); toast("حزمة المراجعة التجريبية جاهزة"); }
+  }, 600);
 }
 function packTab(t) { S.ui.packTab = t; render(); }
 function flip(el) { el.classList.toggle("flip"); }
 function revealAll() { document.querySelectorAll(".ans").forEach(a => a.classList.add("show")); toast("كل الإجابات ظهرت"); }
 
 function teacherLesson() {
-  const c = ctn(S.route.params.id) || ctn("ct1");
+  const c = ctn(S.route.params.id);
+  if (!c || !canManageCourse(c.year)) { go(S.session.role === "admin" ? "centers" : "years"); return; }
   const y = yr(c.year), t = tch(y.teacher);
   setHead(c.title, y.name + " · " + t.name + " · " + fmtDate(c.date));
   setActions(`<button class="btn" onclick="openYear('${y.id}')">رجوع للسنة</button>
-    <button class="btn silver" onclick="sendPack('${c.id}')"><svg class="icon"><use href="#i-send"/></svg> ابعت للطلاب</button>`);
+    <button class="btn silver" onclick="sendPack('${c.id}')"><svg class="icon"><use href="#i-send"/></svg> محاكاة المشاركة</button>`);
   byId("view").innerHTML = lessonViewHTML(c, true);
 }
 
@@ -1780,7 +1939,7 @@ function studentLesson() {
     <div class="grid" style="grid-template-columns:1.5fr 1fr;align-items:start">
       <div class="grid" style="gap:18px">
         <div class="card">
-          <div class="card-h"><div><h3>${c.title}</h3><div class="sub">${y.name} — ${tch(y.teacher).subject} · ${tch(y.teacher).name}</div></div>
+          <div class="card-h"><div><h3>${esc(c.title)}</h3><div class="sub">${esc(y.name)} — ${esc(tch(y.teacher).subject)} · ${esc(tch(y.teacher).name)}</div></div>
             <span class="pill bad">مقفول</span></div>
           <div class="alert warn" style="margin-bottom:14px"><div class="ic"><svg class="icon"><use href="#i-lock"/></svg></div>
             <div><b class="small">${lockText(s2, c)}</b>
@@ -1799,12 +1958,12 @@ function studentLesson() {
             <button class="btn" onclick="go('group')">كورسي</button></div>
         </div>
         <div class="card">
-          <div class="card-h"><div><h3>مفتوح لك في كورسك</h3><div class="sub">${my.name} — ${mt.subject}</div></div>
+          <div class="card-h"><div><h3>مفتوح لك في كورسك</h3><div class="sub">${esc(my.name)} — ${esc(mt.subject)}</div></div>
             <button class="btn sm" onclick="go('group')">كورسي</button></div>
           <div class="grid" style="gap:10px">
             ${mineOpen.map(x => `<div class="lesson-card" onclick="openItem(ctn('${x.id}'))">
               <div class="play-btn"><svg class="icon" style="width:15px;height:15px"><use href="#${contentIcon(x.type)}"/></svg></div>
-              <div style="flex:1;min-width:0"><div class="b small">${x.title}</div><div class="tiny muted2">${fmtShort(x.date)} · ${contentLabel(x.type)}</div></div>
+              <div style="flex:1;min-width:0"><div class="b small">${esc(x.title)}</div><div class="tiny muted2">${fmtShort(x.date)} · ${contentLabel(x.type)}</div></div>
               <span class="pill ok">مفتوح</span></div>`).join("")}
           </div>
         </div>
@@ -1813,8 +1972,8 @@ function studentLesson() {
         <div class="card">
           <div class="card-h"><h3 style="font-size:17px">كورسك</h3><span class="pill ok">مشترك</span></div>
           <div class="row" style="gap:12px;margin-bottom:12px">
-            ${mt.photo ? `<img class="avatar" src="${mt.photo}" alt="">` : `<div class="mono">${initials(mt.name)}</div>`}
-            <div><div class="b small">${my.name} — ${mt.subject}</div><div class="tiny muted2">${mt.name}</div></div></div>
+            ${mt.photo ? `<img class="avatar" src="${mt.photo}" alt="">` : `<div class="mono">${esc(initials(mt.name))}</div>`}
+            <div><div class="b small">${esc(my.name)} — ${esc(mt.subject)}</div><div class="tiny muted2">${esc(mt.name)}</div></div></div>
           <div class="stat-line"><span class="small muted">مجموعتك</span><b class="small">${s2.group || "—"}</b></div>
           <div class="stat-line"><span class="small muted">الميعاد</span><b class="small">${my.days} · ${my.time}</b></div>
           <div class="stat-line"><span class="small muted">آخر يوم</span><b class="small">${fmtShort(sub.end)}</b></div>
@@ -1822,8 +1981,8 @@ function studentLesson() {
         </div>
         <div class="card tight">
           <div class="card-h"><h3 style="font-size:16px">عايز تفتح ده؟</h3></div>
-          <div class="tiny muted2" style="line-height:1.9">الاشتراك في كورس «${y.name}» بيتسجل عند ${tch(y.teacher).name} أو إدارة ${cen(tch(y.teacher).center).name} — بالاسم والموبايل ورقم ولي الأمر، شهر أو ترم.</div>
-          <button class="btn silver" style="width:100%;justify-content:center;margin-top:12px" onclick="toast('كلّم إدارة السنتر عشان تشترك')">اطلب اشتراك</button>
+          <div class="tiny muted2" style="line-height:1.9">الاشتراك في كورس «${esc(y.name)}» بيتسجل عند ${esc(tch(y.teacher).name)} أو إدارة ${esc(cen(tch(y.teacher).center).name)} — بالاسم والموبايل ورقم ولي الأمر، شهر أو ترم.</div>
+          <button class="btn silver" style="width:100%;justify-content:center;margin-top:12px" onclick="contactCenter('${cen(tch(y.teacher).center).id}')">اطلب اشتراك</button>
         </div>
       </div>
     </div>`;
@@ -1841,39 +2000,39 @@ function lessonViewHTML(c, canEdit) {
   <div class="grid" style="grid-template-columns:1fr 340px;align-items:start">
     <div class="grid" style="gap:18px">
       <div class="card" style="padding:0;overflow:hidden">
-        <div style="position:relative">
+        ${c.media ? `<video controls playsinline data-media="${c.id}" preload="metadata"></video><div id="mediaStatus" class="tiny muted2" style="padding:0 12px"></div><div class="b" style="padding:8px 20px">${esc(c.title)}</div>` : `<div style="position:relative">
           <img src="${IMG.lesson}" alt="" style="width:100%;height:300px;object-fit:cover;opacity:.75">
           <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,12,17,.1),rgba(10,12,17,.9))"></div>
           <div style="position:absolute;inset:0;display:grid;place-items:center">
             <div class="play-btn" style="width:74px;height:74px"><svg class="icon" style="width:30px;height:30px"><use href="#i-play"/></svg></div>
           </div>
           <div style="position:absolute;bottom:0;right:0;left:0;padding:16px 20px">
-            <div class="b" style="font-size:19px">${c.title}</div>
-            <div class="tiny muted2">${y.name} · ${tch(y.teacher).name} · ${c.dur} · ${c.views} مشاهدة</div>
+            <div class="b" style="font-size:19px">${esc(c.title)}</div>
+            <div class="tiny muted2">${esc(y.name)} · ${esc(tch(y.teacher).name)} · ${c.dur} · ${c.views} مشاهدة</div>
           </div>
-        </div>
+        </div>`}
         <div class="row between" style="padding:12px 20px">
           <div class="row" style="gap:8px">
-            <span class="pill silver">فيديو HD</span><span class="pill">${c.size}</span><span class="pill">${fmtShort(c.date)}</span>
+            <span class="pill silver">${c.media ? "فيديو محلي" : "صورة تجريبية"}</span><span class="pill">${c.size}</span><span class="pill">${fmtShort(c.date)}</span>
           </div>
-          <div class="row"><button class="btn sm" onclick="toast('اتحمّل الفيديو')">تحميل</button></div>
+          ${c.media ? `<button class="btn sm" onclick="downloadMedia('${c.id}')">تحميل</button>` : `<span class="small muted">مفيش فيديو مرفق</span>`}
         </div>
       </div>
 
       <div class="card">
         <div class="card-h">
-          <div><h3>حزمة المذاكرة</h3><div class="sub">الحصة بتتحول لملخص وأسئلة وفلاش كاردز</div></div>
+          <div><h3>حزمة المذاكرة</h3><div class="sub">ملخص وأسئلة وفلاش كاردز · التوليد هنا قالب تجريبي</div></div>
           ${stt === "ready" ? `<span class="pill ok">جاهزة</span>` : stt === "running" ? `<span class="pill warn">جاري التوليد…</span>` : `<span class="pill">لسه</span>`}
         </div>
 
         ${stt === "idle" ? `<div class="card" style="background:#0d0d0f;border-style:dashed;text-align:center;padding:32px">
-          <div class="b" style="font-size:17px">التسجيل موجود (${c.dur})</div>
-          <div class="small muted" style="margin:6px 0 16px">اضغط توليد، والمنصة هتطلع ملخص، أسئلة بإجاباتها، وفلاش كارد من نفس الحصة.</div>
-          <button class="btn silver" onclick="genPack('${c.id}')"><svg class="icon"><use href="#i-brain"/></svg> ولّد الحزمة</button>
+          <div class="b" style="font-size:17px">${canEdit ? "جهّز قالب مراجعة تجريبي" : "مفيش حزمة للحصة دي لسه"}</div>
+          <div class="small muted" style="margin:6px 0 16px">القالب مبني على عنوان الحصة وموضوعها، مش على تحليل الفيديو.</div>
+          ${canEdit ? `<button class="btn silver" onclick="genPack('${c.id}')"><svg class="icon"><use href="#i-brain"/></svg> ولّد الحزمة</button>` : ""}
         </div>` : ""}
 
         ${stt === "running" ? `<div class="card" style="background:#0d0d0f"><div class="steps">
-          <div class="step run" id="step-transcript"><span class="dot2">1</span> تفريغ صوت الحصة</div>
+          <div class="step run" id="step-transcript"><span class="dot2">1</span> تجهيز قالب المراجعة</div>
           <div class="step" id="step-summary"><span class="dot2">2</span> تلخيص في 3 فقرات</div>
           <div class="step" id="step-questions"><span class="dot2">3</span> توليد الأسئلة بالإجابات</div>
           <div class="step" id="step-cards"><span class="dot2">4</span> توليد الفلاش كاردز</div>
@@ -1885,20 +2044,20 @@ function lessonViewHTML(c, canEdit) {
           <button class="${tab === "questions" ? "active" : ""}" onclick="packTab('questions')">الأسئلة (${c.questions.length})</button>
           <button class="${tab === "cards" ? "active" : ""}" onclick="packTab('cards')">الفلاش كاردز (${c.cards.length})</button>
         </div>
-        ${tab === "summary" ? `<div id="sumText">${c.summary.map((p, i) => `<p style="font-size:16.5px;line-height:1.95;margin-bottom:14px"><b class="silver-t">${["أولًا", "ثانيًا", "ثالثًا"][i] || ""}</b> ${p}</p>`).join("")}</div>
+        ${tab === "summary" ? `<div id="sumText">${c.summary.map((p, i) => `<p style="font-size:16.5px;line-height:1.95;margin-bottom:14px"><b class="silver-t">${["أولًا", "ثانيًا", "ثالثًا"][i] || ""}</b> ${esc(p)}</p>`).join("")}</div>
           <div class="alert ok"><div class="ic"><svg class="icon"><use href="#i-check"/></svg></div>
-            <div><b class="small">أهم 3 نقط</b><p class="tiny">${c.cards.slice(0, 3).map(x => x.q + " ← " + x.a).join(" · ")}</p></div></div>` : ""}
+            <div><b class="small">أهم 3 نقط</b><p class="tiny">${esc(c.cards.slice(0, 3).map(x => x.q + " ← " + x.a).join(" · "))}</p></div></div>` : ""}
         ${tab === "questions" ? `<div class="row between" style="margin-bottom:12px">
             <span class="pill silver">${c.questions.length} سؤال بالإجابات والشرح</span>
             <button class="btn sm" onclick="revealAll()">أظهر الإجابات</button></div>
           ${c.questions.map((x, i) => `<div class="q-item">
-            <div class="qh"><div class="q-num">${i + 1}</div><div>${x.q}</div></div>
-            <div class="row wrap" style="gap:8px;margin-top:8px">${x.opts.map((o, oi) => `<span class="opt ${oi === x.a ? "right" : ""}" style="padding:6px 11px;margin:0">${o}</span>`).join("")}</div>
-            <div class="ans show" style="margin-top:8px">الإجابة: <b>${x.opts[x.a]}</b> — ${x.why}</div>
+            <div class="qh"><div class="q-num">${i + 1}</div><div>${esc(x.q)}</div></div>
+            <div class="row wrap" style="gap:8px;margin-top:8px">${x.opts.map((o, oi) => `<span class="opt" style="padding:6px 11px;margin:0">${esc(o)}</span>`).join("")}</div>
+            <div class="ans" style="margin-top:8px">الإجابة: <b>${esc(x.opts[x.a])}</b> — ${esc(x.why)}</div>
           </div>`).join("")}` : ""}
         ${tab === "cards" ? `<div class="fc-grid">${c.cards.map(x => `<div class="fc" onclick="flip(this)"><div class="fc-in">
-            <div class="fc-f"><div class="fc-tag">سؤال</div>${x.q}</div>
-            <div class="fc-b"><div class="fc-tag">إجابة</div>${x.a}</div></div></div>`).join("")}</div>` : ""}
+            <div class="fc-f"><div class="fc-tag">سؤال</div>${esc(x.q)}</div>
+            <div class="fc-b"><div class="fc-tag">إجابة</div>${esc(x.a)}</div></div></div>`).join("")}</div>` : ""}
         ` : ""}
       </div>
     </div>
@@ -1906,18 +2065,18 @@ function lessonViewHTML(c, canEdit) {
     <div class="grid" style="gap:18px">
       <div class="card">
         <div class="card-h"><h3 style="font-size:17px">الحصة</h3></div>
-        <div class="stat-line"><span class="muted small">السنة</span><b class="small">${y.name}</b></div>
-        <div class="stat-line"><span class="muted small">المدرس</span><b class="small">${tch(y.teacher).name}</b></div>
+        <div class="stat-line"><span class="muted small">السنة</span><b class="small">${esc(y.name)}</b></div>
+        <div class="stat-line"><span class="muted small">المدرس</span><b class="small">${esc(tch(y.teacher).name)}</b></div>
         <div class="stat-line"><span class="muted small">المدة</span><b class="small">${c.dur}</b></div>
         <div class="stat-line"><span class="muted small">المشاهدات</span><b class="small">${c.views}</b></div>
-        ${canEdit ? `<button class="btn silver" style="width:100%;justify-content:center;margin-top:14px" onclick="sendPack('${c.id}')"><svg class="icon"><use href="#i-send"/></svg> ابعت الحزمة للطلاب</button>
-        <button class="btn" style="width:100%;justify-content:center;margin-top:8px" onclick="startQuiz('${yearStudents(c.year)[0] ? yearStudents(c.year)[0].id : "s1"}','${c.id}')">شغّل كويز على الحصة</button>` : `<button class="btn" style="width:100%;justify-content:center;margin-top:14px" onclick="startQuiz('${S.session.id}','${c.id}')">تدريب سريع على الحصة (من غير كود)</button>`}
+        ${canEdit ? `<button class="btn silver" style="width:100%;justify-content:center;margin-top:14px" onclick="sendPack('${c.id}')"><svg class="icon"><use href="#i-send"/></svg> محاكاة مشاركة الحزمة</button>
+        <button class="btn" style="width:100%;justify-content:center;margin-top:8px" onclick="startQuiz(null,'${c.id}')">شغّل كويز على الحصة</button>` : `<button class="btn" style="width:100%;justify-content:center;margin-top:14px" onclick="startQuiz('${S.session.id}','${c.id}')">تدريب سريع على الحصة (من غير كود)</button>`}
       </div>
       <div class="card tight">
         <div class="card-h"><h3 style="font-size:16px">حاجات ليها علاقة</h3></div>
-        ${yearContent(c.year).filter(x => x.id !== c.id).slice(0, 4).map(x => `<div class="row" style="padding:8px 0;border-bottom:1px dashed #24242a;cursor:pointer" onclick="openLesson('${x.id}')">
+        ${yearContent(c.year).filter(x => x.id !== c.id).slice(0, 4).map(x => `<div class="row" style="padding:8px 0;border-bottom:1px dashed #24242a;cursor:pointer" onclick="openItem(ctn('${x.id}'))">
           <div class="play-btn" style="width:28px;height:28px"><svg class="icon" style="width:13px;height:13px"><use href="#${contentIcon(x.type)}"/></svg></div>
-          <div style="min-width:0"><div class="small" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${x.title}</div><div class="tiny muted2">${contentLabel(x.type)}</div></div>
+          <div style="min-width:0"><div class="small" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.title)}</div><div class="tiny muted2">${contentLabel(x.type)}</div></div>
         </div>`).join("")}
       </div>
     </div>
@@ -1926,19 +2085,17 @@ function lessonViewHTML(c, canEdit) {
 
 /* ===================== QUIZ ===================== */
 function startQuiz(sid, lessonId) {
-  const s = stu(sid);
-  const quizC = content.find(c => c.type === "quiz" && c.year === s.year) || content.find(c => c.type === "quiz");
-  const lc = lessonId ? ctn(lessonId) : null;
-  const src = (lc && Array.isArray(lc.questions) && lc.questions.length) ? lc
-    : (quizC && quizC.from && ctn(quizC.from) ? ctn(quizC.from)
-    : content.find(c => Array.isArray(c.questions) && c.questions.length));
-  const qs = (src.questions || []).slice(0, 5).map(q => ({ ...q }));
-  S.ui.quiz = { student: sid, lesson: src.id, topic: src.topic || yr(s.year).topics[0], qs, answers: {}, submitted: false, score: 0 };
+  const user = S.session, preview = user.role !== "student", s = preview ? stu(sid) : me();
+  const candidates = content.filter(c => Array.isArray(c.questions) && c.questions.length && !c.packDemo && (preview ? canManageCourse(c.year) : itemAccess(s,c) === "ok"));
+  const src = lessonId ? candidates.find(c => c.id === lessonId) : candidates.find(c => c.year === s?.year) || candidates[0];
+  if (!src) { toast("مفيش أسئلة تدريب للحصة دي لسه"); return; }
+  const qs = src.questions.slice(0,5);
+  S.ui.quiz = { preview, student:preview ? null : s.id, year:src.year, lesson:src.id, topic:src.topic || yr(src.year).topics[0], qs, answers:{}, submitted:false, score:0 };
   go("quiz");
 }
 function quizItemQs(qi) {
-  const src = (qi.from && ctn(qi.from)) || content.find(c => Array.isArray(c.questions) && c.questions.length);
-  return (src.questions || []).slice(0, 5).map(q => ({ ...q }));
+  const src = qi.from && ctn(qi.from);
+  return (qi.quizQuestions || (Array.isArray(src?.questions) && !src.packDemo ? src.questions : [])).slice(0,5);
 }
 function openQuiz(qid) {
   const s = me();
@@ -1946,62 +2103,68 @@ function openQuiz(qid) {
   startQuizItem(S.session.role === "student" ? s.id : teacherStudents(S.session.id)[0].id, qid);
 }
 function startQuizItem(sid, qid) {
-  const qi = ctn(qid), s = stu(sid), y = yr(qi.year);
+  const qi = ctn(qid), preview = S.session.role !== "student", s = preview ? null : me();
+  if (!qi || qi.type !== "quiz") return;
+  if (preview ? !canManageCourse(qi.year) : itemAccess(s,qi) !== "ok") return;
+  if (!preview && !quizUnlocked(s.id, qid)) { go("quizgate", {id:qid}); return; }
   const qs = quizItemQs(qi);
-  S.ui.quiz = { student: sid, lesson: qi.from || qi.id, quizItem: qi.id, title: qi.title, code: qi.code,
-    topic: qi.topic || y.topics[0], qs, answers: {}, submitted: false, score: 0 };
-  go("quiz");
+  if (!qs.length) { toast("الكويز ده مفيهوش أسئلة متاحة في النسخة التجريبية"); return; }
+  S.ui.quiz = { preview, student:s?.id, year:qi.year, lesson:qi.from || qi.id, quizItem:qi.id, title:qi.title, code:qi.code,
+    topic:qi.topic || yr(qi.year).topics[0], qs, answers:{}, submitted:false, score:0 };
+  go("quiz", {id:qid});
 }
 function answerQ(i, o) { if (S.ui.quiz.submitted) return; S.ui.quiz.answers[i] = o; render(); }
 function submitQuiz() {
   const q = S.ui.quiz;
+  if (!q || q.submitted || !q.qs.length) return;
   if (Object.keys(q.answers).length < q.qs.length) { toast("جاوب على " + (q.qs.length - Object.keys(q.answers).length) + " سؤال كمان"); return; }
   let score = 0;
   q.qs.forEach((x, i) => { if (q.answers[i] === x.a) score++; });
+  if (q.preview) { q.score = score; q.submitted = true; render(); toast("نتيجة المعاينة: " + score + "/" + q.qs.length); return; }
   const s = stu(q.student);
   const before = s.mastery[q.topic] ?? 50;
   const after = Math.min(99, Math.round(before * 0.4 + (score / q.qs.length * 100) * 0.6));
   s.mastery[q.topic] = after;
   s.quizzes.push({ topic: q.topic, date: new Date(), score, total: q.qs.length });
   q.score = score; q.submitted = true; q.before = before; q.after = after;
-  render();
+  saveDemo(); render();
   toast("النتيجة " + score + "/" + q.qs.length + " · إتقان " + q.topic + ": " + before + "% ← " + after + "%");
 }
+function retryQuiz() { const q = S.ui.quiz; if (q.quizItem) startQuizItem(q.student, q.quizItem); else startQuiz(q.student, q.lesson); }
 function quizHTML() {
   const q = S.ui.quiz, s = stu(q.student);
   return `
   <div class="grid" style="grid-template-columns:1fr 330px;align-items:start">
     <div class="card">
-      <div class="card-h"><div><h3>${q.title || ("كويز: " + q.topic)}</h3><div class="sub">${q.qs.length} أسئلة · ${q.topic} · تصحيح فوري</div></div>
+      <div class="card-h"><div><h3>${esc(q.title || ("كويز: " + q.topic))}</h3><div class="sub">${q.qs.length} أسئلة · ${esc(q.topic)} · تصحيح فوري</div></div>
         <div class="row">${q.code ? `<span class="pill silver" dir="ltr" style="font-weight:800;letter-spacing:.08em">${q.code}</span>` : ""}
-        <span class="pill">${s.name}</span></div></div>
+        <span class="pill">${q.preview ? "معاينة المدرس" : esc(s.name)}</span></div></div>
       ${q.qs.map((x, i) => `<div class="q-item">
-        <div class="qh"><div class="q-num">${i + 1}</div><div>${x.q}</div></div>
+        <div class="qh"><div class="q-num">${i + 1}</div><div>${esc(x.q)}</div></div>
         ${x.opts.map((o, oi) => {
           let cls = "";
           if (q.submitted) cls = oi === x.a ? "right" : (q.answers[i] === oi ? "wrong" : "");
           else if (q.answers[i] === oi) cls = "sel";
-          return `<div class="opt ${cls}" onclick="answerQ(${i},${oi})"><span class="k">${["أ", "ب", "ج", "د"][oi]}</span><span>${o}</span></div>`;
+          return `<button type="button" class="opt ${cls}" style="width:100%;text-align:start" aria-pressed="${q.answers[i] === oi}" onclick="answerQ(${i},${oi})"><span class="k">${["أ", "ب", "ج", "د"][oi]}</span><span>${esc(o)}</span></button>`;
         }).join("")}
-        <div class="ans ${q.submitted ? "show" : ""}">الشرح: ${x.why}</div>
+        <div class="ans ${q.submitted ? "show" : ""}">الشرح: ${esc(x.why)}</div>
       </div>`).join("")}
       <div class="row" style="margin-top:14px">
         ${q.submitted
-          ? `<button class="btn silver" onclick="openComposer('${s.id}','quiz')">ابعت النتيجة لولي الأمر</button>
-             <button class="btn" onclick="startQuiz('${s.id}','${q.lesson}')">أعد الكويز</button>`
+          ? `<button class="btn" onclick="retryQuiz()">أعد الكويز</button>`
           : `<button class="btn silver" onclick="submitQuiz()"><svg class="icon"><use href="#i-check"/></svg> سلّم وصحّح</button>`}
       </div>
     </div>
     <div class="grid" style="gap:18px">
       ${q.submitted ? `<div class="card">
-        <div class="card-h"><h3>النتيجة</h3><span class="pill ${q.score >= 4 ? "ok" : q.score >= 3 ? "warn" : "bad"}">${q.score}/${q.qs.length}</span></div>
-        <div class="row" style="gap:16px"><div><div class="tiny muted2">قبل</div><div style="font-size:26px;font-weight:800">${q.before}%</div></div>
+        <div class="card-h"><h3>النتيجة</h3><span class="pill ${q.score / (q.total || q.qs.length) >= .8 ? "ok" : q.score / (q.total || q.qs.length) >= .6 ? "warn" : "bad"}">${q.score}/${q.qs.length}</span></div>
+        ${q.preview ? `<div class="small muted">المعاينة لا تغيّر درجات الطلاب.</div>` : `<div class="row" style="gap:16px"><div><div class="tiny muted2">قبل</div><div style="font-size:26px;font-weight:800">${q.before}%</div></div>
           <div class="muted">←</div><div><div class="tiny muted2">بعد</div><div style="font-size:26px;font-weight:800;color:${q.after >= q.before ? "#e9ebee" : "#f2f3f5"}">${q.after}%</div></div></div>
-        <div class="tiny muted2" style="margin:10px 0 8px">إتقان "${q.topic}" اتحدث في خريطة الضعف وملف الطالب.</div>
-        <div class="bar ok"><i style="width:${q.after}%"></i></div>
+        <div class="tiny muted2" style="margin:10px 0 8px">إتقان "${esc(q.topic)}" اتحدث في خريطة الضعف وملف الطالب.</div>
+        <div class="bar ok"><i style="width:${q.after}%"></i></div>`}
       </div>` : `<div class="card"><div class="card-h"><h3>إزاي بيشتغل</h3></div>
         <div class="small muted" style="line-height:1.9">1. الطالب يحل بعد الحصة.<br>2. الدرجة بتتحول لدرجة إتقان.<br>3. خريطة ضعف المجموعة بتتحدث.<br>4. المدرس يعرف يعيد شرح إيه.</div></div>`}
-      <div class="card"><div class="card-h"><h3>خريطة السنة</h3></div>${heatmapHTML(s.year, 6)}</div>
+      ${q.preview ? `<div class="card"><div class="card-h"><h3>خريطة السنة</h3></div>${heatmapHTML(q.year, 6)}</div>` : ""}
     </div>
   </div>`;
 }
@@ -2013,8 +2176,8 @@ function buildReportText(s) {
   const y = yr(s.year), t = tch(s.teacher);
   const strong = Object.entries(s.mastery).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]);
   const weak = Object.entries(s.mastery).sort((a, b) => a[1] - b[1]).slice(0, 2).map(x => x[0]);
-  return `تقرير ${AR_MONTHS[NOW.getMonth()]} — ${s.name}
-${y.name} · ${t.name}
+  return `تقرير ${AR_MONTHS[NOW.getMonth()]} — ${esc(s.name)}
+${esc(y.name)} · ${esc(t.name)}
 
 الحضور: ${s.present} من ${s.present + s.absent} (${attendancePct(s)}%)
 متوسط الكويزات: ${avgQuiz(s)} من 5
@@ -2026,29 +2189,30 @@ ${y.name} · ${t.name}
 function templateFor(sid, kind) {
   const s = stu(sid), y = yr(s.year);
   if (kind === "report") return buildReportText(s);
-  if (kind === "renewal") return `أهلاً ${s.parent} 👋
-تذكير بسيط: اشتراك ${s.name} (${money(s.sub.amount)}) ${isPaid(s) ? "مستحق يوم " + fmtDate(s.sub.due) : "كان مستحق يوم " + fmtDate(s.sub.due) + " ومتأخر " + Math.abs(subStatus(s).days) + " يوم"}.
+  if (kind === "renewal") return `أهلاً ${esc(s.parent)} 👋
+تذكير بسيط: اشتراك ${esc(s.name)} (${money(s.sub.amount)}) ${isPaid(s) ? "مستحق يوم " + fmtDate(s.sub.due) : "كان مستحق يوم " + fmtDate(s.sub.due) + " ومتأخر " + Math.abs(subStatus(s).days) + " يوم"}.
 تحب نبعتهولك على فودافون كاش ولا تجدد في السنتر؟`;
-  if (kind === "attendance") return `أهلاً ${s.parent} 👋
-${s.name} ${s.absent > 2 ? "غاب عن حصة النهاردة" : "حضر حصة النهاردة"} — ${y.name} (${y.days} ${y.time}).
+  if (kind === "attendance") return `أهلاً ${esc(s.parent)} 👋
+${esc(s.name)} ${s.absent > 2 ? "غاب عن حصة النهاردة" : "حضر حصة النهاردة"} — ${esc(y.name)} (${y.days} ${y.time}).
 الحصة الفايتة متاحة على المنصة كملخص وأسئلة.`;
-  if (kind === "quiz") { const q = s.quizzes[s.quizzes.length - 1]; return `نتيجة كويز ${s.name} — ${q.topic}: ${q.score} من ${q.total}\nالغلطات اتضافت لخطة المراجعة، و${tch(s.teacher).name} هيعيد شرحها في الحصة الجاية.`; }
+  if (kind === "quiz") { const q = s.quizzes[s.quizzes.length - 1]; return `نتيجة كويز ${esc(s.name)} — ${esc(q.topic)}: ${q.score} من ${q.total}\nالغلطات اتضافت لخطة المراجعة، و${esc(tch(s.teacher).name)} هيعيد شرحها في الحصة الجاية.`; }
   return "";
 }
-function pushMsg(sid, kind, body) { const m = { id: "w" + (++waSeq), student: sid, kind, ts: new Date(), status: "تم التسليم", body }; waLog.push(m); return m; }
+function pushMsg(sid, kind, body) { const m = { id: "w" + (++waSeq), student: sid, kind, ts: new Date(), status: "محاكاة · لم تُرسل", body }; waLog.push(m); saveDemo(); return m; }
 function openComposer(sid, kind) {
-  const s = stu(sid) || students[0];
+  const s = stu(sid);
+  if (!s || (S.session.role === "teacher" && !teacherStudents(S.session.id).some(x=>x.id===sid)) || S.session.role === "student") return;
   openModal(`
-    <div class="card-h"><div><h3>رسالة واتساب</h3><div class="sub">${s.parent} · <span dir="ltr">${s.phone}</span></div></div>
+    <div class="card-h"><div><h3>رسالة واتساب</h3><div class="sub">${esc(s.parent)} · <span dir="ltr">${s.guardianPhone || s.phone}</span></div></div>
       <button class="btn sm" onclick="closeModal()"><svg class="icon"><use href="#i-x"/></svg></button></div>
     <div class="row wrap" style="gap:8px;margin:10px 0">
       ${["report", "renewal", "attendance", "quiz", "custom"].map(k => `<button class="btn sm ${k === kind ? "silver" : ""}" onclick="openComposer('${s.id}','${k}')">${kindLabel(k)}</button>`).join("")}
     </div>
     <textarea id="composerText" style="width:100%;min-height:220px;background:#0d0d0f;border:1px solid var(--line2);border-radius:12px;padding:14px;font-size:15.5px;line-height:1.8;white-space:pre-line">${esc(templateFor(s.id, kind))}</textarea>
     <div class="row between" style="margin-top:14px">
-      <span class="tiny muted2">هتتبعت من رقم السنتر على واتساب</span>
+      <span class="tiny muted2">محاكاة محلية. مفيش رسالة هتتبعت على واتساب.</span>
       <div class="row"><button class="btn" onclick="closeModal()">إلغاء</button>
-        <button class="btn silver" onclick="sendFromComposer('${s.id}','${kind}')"><svg class="icon"><use href="#i-send"/></svg> ابعت</button></div>
+        <button class="btn silver" onclick="sendFromComposer('${s.id}','${kind}')"><svg class="icon"><use href="#i-send"/></svg> سجّل المحاكاة</button></div>
     </div>`);
 }
 function sendFromComposer(sid, kind) {
@@ -2056,68 +2220,69 @@ function sendFromComposer(sid, kind) {
   if (!body) { toast("الرسالة فاضية"); return; }
   pushMsg(sid, kind, body); closeModal();
   S.ui.waThread = sid;
-  toast("اتبعتت لـ " + stu(sid).parent + " على واتساب ✓");
+  toast("اتسجلت محاكاة لـ " + stu(sid).parent + "؛ ما اتبعتتش على واتساب");
   if (S.route.name === "wa") render(); else if (S.session.role === "teacher") go("wa");
 }
 function sendPack(id) {
-  const c = ctn(id), list = yearStudents(c.year);
+  const c = ctn(id), list = courseStudents(c.year).filter(s => itemAccess(s,c) === "ok");
   if (!c.summary) { toast("ولّد الحزمة الأول"); return; }
   list.forEach(s => pushMsg(s.id, "pack", "حزمة مذاكرة: " + c.title + "\nملخص + " + c.questions.length + " سؤال + " + c.cards.length + " فلاش كارد.\nافتحها من المنصة."));
-  toast("الحزمة اتبعتت لـ " + list.length + " طالب");
+  toast("اتسجلت محاكاة مشاركة الحزمة لـ " + list.length + " طالب");
   if (S.route.name === "wa") render();
 }
 function remindAll() {
   const late = lateStudents();
   late.forEach(s => pushMsg(s.id, "renewal", templateFor(s.id, "renewal")));
-  render(); toast("اتبعت تذكير لـ " + late.length + " ولي أمر");
+  render(); toast("اتسجلت محاكاة تذكير لـ " + late.length + " ولي أمر");
 }
-function toggleAuto(k) { automations[k].on = !automations[k].on; automations[k].last = automations[k].on ? "شغال دلوقتي" : "متوقف"; render(); toast(automations[k].name + (automations[k].on ? " اتشغّل" : " اتوقف")); }
+function toggleAuto(k) { automations[k].on = !automations[k].on; automations[k].last = automations[k].on ? "تشغيل تجريبي" : "متوقف"; saveDemo(); render(); toast(automations[k].name + (automations[k].on ? " اتشغّل" : " اتوقف")); }
 
 function teacherWa() {
   const t = me();
   const mine = teacherStudents(t.id);
+  if (!mine.length) { setHead("واتساب الطلاب والأهل", "محاكاة محلية فقط"); setActions(""); byId("view").innerHTML = `<div class="card empty">لسه مفيش طلاب. أضف طالب من صفحة كورسك.</div>`; return; }
   const sid = mine.some(s => s.id === S.ui.waThread) ? S.ui.waThread : mine[0].id;
   const s = stu(sid);
   const thread = threadOf(sid);
   const inbox = mine.filter(x => threadOf(x.id).length);
-  setHead("واتساب الطلاب والأهل", "الرسائل بتوصل من غير ما حد ينزّل أبليكيشن");
+  setHead("واتساب الطلاب والأهل", "سجل محاكاة محلي، مفيش اتصال بواتساب");
   setActions("");
   byId("view").innerHTML = `
   <div class="grid g4" style="margin-bottom:18px">
-    <div class="kpi"><div class="lbl">رسائل الشهر</div><div class="v">${128 + waLog.length}</div><div class="foot">+${waLog.length} في الجلسة</div></div>
-    <div class="kpi"><div class="lbl">نسبة القراءة</div><div class="v">92<small>%</small></div><div class="foot">أعلى من المتوسط</div></div>
+    <div class="kpi"><div class="lbl">رسائل المدرس</div><div class="v">${mine.reduce((n, x) => n + threadOf(x.id).length, 0)}</div><div class="foot">أمثلة ورسائل محاكاة</div></div>
+    <div class="kpi"><div class="lbl">اتصال واتساب</div><div class="v">لا</div><div class="foot">محاكاة محلية فقط</div></div>
     <div class="kpi"><div class="lbl">أولياء أمور متابعين</div><div class="v">${inbox.length}</div><div class="foot">من ${mine.length} طالب</div></div>
-    <div class="kpi"><div class="lbl">تذكيرات تجديد</div><div class="v">${waLog.filter(w => w.kind === "renewal").length}</div><div class="foot">${mine.filter(x => !isPaid(x)).length} متأخر</div></div>
+    <div class="kpi"><div class="lbl">تذكيرات تجديد</div><div class="v">${mine.flatMap(x => threadOf(x.id)).filter(w => w.kind === "renewal").length}</div><div class="foot">${mine.filter(x => subStatus(x).key === "late").length} متأخر</div></div>
   </div>
   <div class="wa-wrap">
     <div class="card tight" style="padding:10px">
       <div class="card-h" style="padding:6px 6px 10px;margin:0"><h3 style="font-size:16px">أولياء الأمور</h3><span class="pill tiny">${inbox.length}</span></div>
       <div class="wa-list">
         ${inbox.map(x => { const lm = threadOf(x.id).slice(-1)[0]; return `<div class="wa-item ${x.id === sid ? "active" : ""}" onclick="S.ui.waThread='${x.id}';render()">
-          ${x.photo ? `<img class="avatar sm" src="${x.photo}" alt="">` : `<div class="mono" style="width:34px;height:34px;font-size:13px">${initials(x.name)}</div>`}
-          <div style="min-width:0"><div class="nm">${x.parent}</div><div class="pv">${esc(lm.body.split("\n")[0])}</div></div>
+          ${x.photo ? `<img class="avatar sm" src="${x.photo}" alt="">` : `<div class="mono" style="width:34px;height:34px;font-size:13px">${esc(initials(x.name))}</div>`}
+          <div style="min-width:0"><div class="nm">${esc(x.parent)}</div><div class="pv">${esc(lm.body.split("\n")[0])}</div></div>
           <div class="tm">${fmtTime(lm.ts)}</div></div>`; }).join("")}
         <div class="hr"></div>
         ${mine.filter(x => !threadOf(x.id).length).slice(0, 4).map(x => `<div class="wa-item" onclick="S.ui.waThread='${x.id}';render()">
-          <div class="mono" style="width:34px;height:34px;font-size:13px">${initials(x.name)}</div>
-          <div><div class="nm">${x.parent}</div><div class="pv">مفيش رسائل</div></div></div>`).join("")}
+          <div class="mono" style="width:34px;height:34px;font-size:13px">${esc(initials(x.name))}</div>
+          <div><div class="nm">${esc(x.parent)}</div><div class="pv">مفيش رسائل</div></div></div>`).join("")}
       </div>
     </div>
     <div class="grid" style="gap:18px">
       <div class="card">
-        <div class="card-h"><div class="row">${s.photo ? `<img class="avatar" src="${s.photo}" alt="">` : `<div class="mono">${initials(s.name)}</div>`}
-          <div><div class="b">${s.parent}</div><div class="tiny muted2" dir="ltr">${s.phone}</div></div></div>
-          <span class="pill ok">متصل</span></div>
-        <div class="thread">${thread.length ? thread.map(w => `<div class="bub out">${esc(w.body)}<div class="meta"><span>${fmtTime(w.ts)}</span><span class="tick">✓✓ ${w.status}</span><span style="color:#a5a5ac">${kindLabel(w.kind)}</span></div></div>`).join("") : `<div class="empty">مفيش رسائل مع ${s.parent}</div>`}</div>
+        <div class="card-h"><div class="row">${s.photo ? `<img class="avatar" src="${s.photo}" alt="">` : `<div class="mono">${esc(initials(s.name))}</div>`}
+          <div><div class="b">${esc(s.parent)}</div><div class="tiny muted2" dir="ltr">${esc(s.phone)}</div></div></div>
+          <span class="pill ok">محاكاة</span></div>
+        <div class="thread">${thread.length ? thread.map(w => `<div class="bub out">${esc(w.body)}<div class="meta"><span>${fmtTime(w.ts)}</span><span class="tick">${w.status === "محاكاة · لم تُرسل" ? w.status : "مثال تجريبي"}</span><span style="color:#a5a5ac">${kindLabel(w.kind)}</span></div></div>`).join("") : `<div class="empty">مفيش رسائل مع ${esc(s.parent)}</div>`}</div>
         <div class="row wrap" style="gap:8px;margin-top:12px">
           ${["report", "renewal", "attendance", "quiz"].map(k => `<button class="btn sm" onclick="openComposer('${s.id}','${k}')">${kindLabel(k)}</button>`).join("")}
         </div>
       </div>
       <div class="card">
-        <div class="card-h"><div><h3>الأتمتة</h3><div class="sub">رسائل بتتبعت لوحدها</div></div><span class="pill ok">${Object.values(automations).filter(a => a.on).length}/4 شغالين</span></div>
+        <div class="card-h"><div><h3>الأتمتة</h3><div class="sub">إعدادات تجريبية فقط، مفيش إرسال تلقائي</div></div><span class="pill ok">${Object.values(automations).filter(a => a.on).length}/4 شغالين</span></div>
         <div class="grid" style="gap:10px">
           ${Object.entries(automations).map(([k, a]) => `<div class="row between" style="padding:12px;border:1px solid var(--line);border-radius:12px;background:#111114">
-            <div><div class="b small">${a.name}</div><div class="tiny muted2">${a.desc}</div><div class="tiny muted2" style="margin-top:3px">آخر إرسال: ${a.last}</div></div>
+            <div><div class="b small">${a.name}</div><div class="tiny muted2">${a.desc}</div><div class="tiny muted2" style="margin-top:3px">الحالة التجريبية: ${a.on ? "مفعّل" : "متوقف"}</div></div>
             <div class="switch ${a.on ? "on" : ""}" onclick="toggleAuto('${k}')"><i></i></div></div>`).join("")}
         </div>
       </div>
@@ -2131,16 +2296,20 @@ function openItems(s) { return yearContent(s.year).filter(x => itemAccess(s, x) 
 function lockedItems(s, n) { return content.filter(c => itemAccess(s, c) !== "ok").slice(0, n || 6); }
 function courseQuizItems(s) { return yearContent(s.year).filter(x => x.type === "quiz"); }
 
+function contactCenter(id) {
+  const c = cen(id);
+  openModal(`<div class="card-h"><h3>الاشتراك في ${esc(c.name)}</h3><button class="btn sm" onclick="closeModal()" aria-label="قفل">×</button></div><p class="small muted">رقم السنتر في الديمو (بيانات وهمية): <b dir="ltr">${esc(c.phone || "غير مضاف")}</b>. الاشتراك بيتسجل من المدرس أو الإدارة.</p>`);
+}
 function lockModal(item) {
   const s = me();
   openModal(`
     <div class="card-h"><h3>المحتوى ده مقفول</h3><button class="btn sm" onclick="closeModal()"><svg class="icon"><use href="#i-x"/></svg></button></div>
     <div class="row" style="gap:14px;margin:16px 0">
       <div class="mono" style="width:52px;height:52px"><svg class="icon" style="width:22px;height:22px"><use href="#i-lock"/></svg></div>
-      <div><div class="b">${item.title}</div><div class="tiny muted2">${yr(item.year).name} · ${tch(yr(item.year).teacher).name}</div></div>
+      <div><div class="b">${esc(item.title)}</div><div class="tiny muted2">${esc(yr(item.year).name)} · ${esc(tch(yr(item.year).teacher).name)}</div></div>
     </div>
     <div class="alert warn"><div class="ic"><svg class="icon"><use href="#i-lock"/></svg></div>
-      <div><b class="small">${lockText(s, item)}</b>
+      <div><b class="small">${esc(lockText(s, item))}</b>
       <p class="tiny">المحتوى بيتفتح لما تكون مشترك في الكورس. الاشتراك بيتسجل من المدرس أو من السنتر.</p></div></div>
     <div class="row" style="margin-top:14px"><button class="btn" onclick="closeModal()">تمام</button>
       <button class="btn silver" onclick="closeModal();go('browse')">شوف كورساتي</button></div>`);
@@ -2149,7 +2318,7 @@ function openItem(x) {
   const s = me();
   if (S.session.role === "student" && itemAccess(s, x) !== "ok") { lockModal(x); return; }
   if (x.type === "video") go("lesson", { id: x.id });
-  else if (x.type === "quiz") openQuiz(x.id);
+  else if (x.type === "quiz") S.session.role === "student" ? openQuiz(x.id) : go("quizcode", {id:x.id});
   else fileInfo(x.id);
 }
 function itemState(s, x) {
@@ -2183,13 +2352,13 @@ function studentHome() {
         <div class="card-h"><div><h3>كورسي</h3><div class="sub">ده الكورس اللي انت مشترك فيه — كل حاجة تحته مفتوحة لك</div></div>
           <span class="pill ${st.cls}">${st.label}</span></div>
         <div class="row" style="gap:14px">
-          ${t.photo ? `<img class="avatar lg" src="${t.photo}" alt="">` : `<div class="mono" style="width:74px;height:74px">${initials(t.name)}</div>`}
+          ${t.photo ? `<img class="avatar lg" src="${t.photo}" alt="">` : `<div class="mono" style="width:74px;height:74px">${esc(initials(t.name))}</div>`}
           <div style="flex:1;min-width:0">
-            <div class="b" style="font-size:19px">${y.name} — ${t.subject}</div>
-            <div class="tiny muted2">${t.name} · ${c.name} · ${c.city}</div>
+            <div class="b" style="font-size:19px">${esc(y.name)} — ${esc(t.subject)}</div>
+            <div class="tiny muted2">${esc(t.name)} · ${esc(c.name)} · ${esc(c.city)}</div>
             <div class="row wrap" style="gap:6px;margin-top:8px">
               <span class="pill silver">${y.days} · ${y.time}</span>
-              <span class="pill">${y.room}</span>
+              <span class="pill">${esc(y.room)}</span>
               <span class="pill info">${s.group || "من غير مجموعة"}</span>
               <span class="pill">${courseStudents(y.id).length} طالب معاك</span>
             </div>
@@ -2209,13 +2378,13 @@ function studentHome() {
       </div>
 
       <div class="card">
-        <div class="card-h"><div><h3>المحتوى المتاح لك</h3><div class="sub">${y.name} · ${s.group || "الكورس كله"}</div></div>
+        <div class="card-h"><div><h3>المحتوى المتاح لك</h3><div class="sub">${esc(y.name)} · ${s.group || "الكورس كله"}</div></div>
           <button class="btn sm" onclick="go('group')">الكل (${open.length})</button></div>
         <div class="grid" style="gap:10px">
           ${open.map(x => { const state = itemState(s, x); return `<div class="lesson-card" onclick="openItem(ctn('${x.id}'))">
             <div class="play-btn"><svg class="icon" style="width:15px;height:15px"><use href="#${contentIcon(x.type)}"/></svg></div>
-            <div style="flex:1;min-width:0"><div class="b small">${x.title}</div>
-              <div class="tiny muted2">${fmtShort(x.date)} · ${x.type === "video" ? x.dur : x.type === "file" ? x.pages + " صفحة" : x.questions + " أسئلة"}${x.group ? " · " + x.group : ""}</div></div>
+            <div style="flex:1;min-width:0"><div class="b small">${esc(x.title)}</div>
+              <div class="tiny muted2">${fmtShort(x.date)} · ${x.type === "video" ? x.dur : x.type === "file" ? (x.pages ? x.pages + " صفحة" : "PDF") : x.questions + " أسئلة"}${x.group ? " · " + x.group : ""}</div></div>
             ${state ? `<span class="pill ${state.cls}">${state.label}</span>` : ""}
             <span class="pill ${x.type === "video" ? "silver" : x.type === "file" ? "info" : "ok"}">${contentLabel(x.type)}</span>
           </div>`; }).join("")}
@@ -2228,8 +2397,8 @@ function studentHome() {
         <div class="grid" style="gap:10px">
           ${locked.map(x => `<div class="lesson-card locked" onclick="lockModal(ctn('${x.id}'))">
             <div class="play-btn" style="background:#1a1a1d"><svg class="icon" style="width:15px;height:15px"><use href="#i-lock"/></svg></div>
-            <div style="flex:1;min-width:0"><div class="b small">${x.title}</div>
-              <div class="tiny muted2">${yr(x.year).name} · ${tch(yr(x.year).teacher).name}${x.group ? " · " + x.group : ""}</div></div>
+            <div style="flex:1;min-width:0"><div class="b small">${esc(x.title)}</div>
+              <div class="tiny muted2">${esc(yr(x.year).name)} · ${esc(tch(yr(x.year).teacher).name)}${x.group ? " · " + x.group : ""}</div></div>
             <span class="pill bad">مقفول</span>
           </div>`).join("")}
         </div>
@@ -2241,9 +2410,9 @@ function studentHome() {
       <div class="card">
         <div class="card-h"><div><h3 style="font-size:17px">الكويزات</h3><div class="sub">الكويز بيتفتح بكود من المدرس</div></div>
           <span class="pill">${quizzes.length}</span></div>
-        ${quizzes.map(q => { const ok = quizUnlocked(s.id, q.id); return `<div class="row between" style="padding:10px 0;border-bottom:1px dashed #24242a">
-          <div style="min-width:0"><div class="small b">${q.title}</div><div class="tiny muted2">${q.topic || y.topics[0]} · ${q.questions} أسئلة</div></div>
-          ${ok ? `<button class="btn sm silver" onclick="startQuizItem('${s.id}','${q.id}')">افتح</button>`
+        ${quizzes.map(q => { const accessible = itemAccess(s,q) === "ok", ok = accessible && quizUnlocked(s.id, q.id); return `<div class="row between" style="padding:10px 0;border-bottom:1px dashed #24242a">
+          <div style="min-width:0"><div class="small b">${esc(q.title)}</div><div class="tiny muted2">${esc(q.topic || y.topics[0])} · ${q.questions} أسئلة</div></div>
+          ${!accessible ? `<button class="btn sm" onclick="lockModal(ctn('${q.id}'))">مقفول</button>` : ok ? `<button class="btn sm silver" onclick="startQuizItem('${s.id}','${q.id}')">افتح</button>`
                : `<button class="btn sm" onclick="go('quizgate',{id:'${q.id}'})"><svg class="icon" style="width:14px;height:14px"><use href="#i-lock"/></svg> كود</button>`}
         </div>`; }).join("")}
         <button class="btn" style="width:100%;justify-content:center;margin-top:12px" onclick="go('quizzes')">كل الكويزات</button>
@@ -2253,14 +2422,14 @@ function studentHome() {
         <div class="card-h"><div><h3 style="font-size:17px">مستواي</h3><div class="sub">بيتحدث بعد كل كويز</div></div></div>
         <div class="grid" style="gap:12px">
           ${y.topics.map(tp => { const v = s.mastery[tp] ?? 0; return `<div>
-            <div class="row between" style="margin-bottom:5px"><span class="small">${tp}</span><b class="small">${v}%</b></div>
+            <div class="row between" style="margin-bottom:5px"><span class="small">${esc(tp)}</span><b class="small">${v}%</b></div>
             <div class="bar ${v < 45 ? "bad" : v < 70 ? "warn" : "ok"}"><i style="width:${v}%"></i></div></div>`; }).join("")}
         </div>
       </div>
 
       <div class="card tight">
         <div class="card-h"><h3 style="font-size:16px">الاشتراك</h3><span class="pill ${st.cls}">${st.label}</span></div>
-        <div class="stat-line"><span class="small muted">الكورس</span><b class="small">${y.name} — ${t.subject}</b></div>
+        <div class="stat-line"><span class="small muted">الكورس</span><b class="small">${esc(y.name)} — ${esc(t.subject)}</b></div>
         <div class="stat-line"><span class="small muted">المبلغ</span><b class="small">${money(sub.amount)} / ${DURATIONS[sub.duration].label}</b></div>
         <div class="stat-line"><span class="small muted">بدأ</span><b class="small">${fmtDate(sub.start)}</b></div>
         <div class="stat-line"><span class="small muted">بينتهي</span><b class="small">${fmtDate(sub.end)}</b></div>
@@ -2318,8 +2487,8 @@ function studentYearView(s, y, isMine) {
         <div class="grid" style="gap:10px">
           ${items.map(x => { const a = itemAccess(s, x), state = itemState(s, x); return `<div class="lesson-card ${a === "ok" ? "" : "locked"}" onclick="openItem(ctn('${x.id}'))">
             <div class="play-btn" ${a === "ok" ? "" : `style="background:#1a1a1d"`}><svg class="icon" style="width:15px;height:15px"><use href="#${a === "ok" ? contentIcon(x.type) : "i-lock"}"/></svg></div>
-            <div style="flex:1;min-width:0"><div class="b small">${x.title}</div>
-              <div class="tiny muted2">${fmtShort(x.date)} · ${x.type === "video" ? x.dur : x.type === "file" ? x.pages + " صفحة" : x.questions + " أسئلة"}${x.group ? " · " + x.group : ""}${a !== "ok" ? " · " + (a === "group" ? "لمجموعة " + x.group : "مش ضمن اشتراكك") : ""}</div></div>
+            <div style="flex:1;min-width:0"><div class="b small">${esc(x.title)}</div>
+              <div class="tiny muted2">${fmtShort(x.date)} · ${x.type === "video" ? x.dur : x.type === "file" ? (x.pages ? x.pages + " صفحة" : "PDF") : x.questions + " أسئلة"}${x.group ? " · " + x.group : ""}${a !== "ok" ? " · " + (a === "group" ? "لمجموعة " + x.group : "مش ضمن اشتراكك") : ""}</div></div>
             ${state ? `<span class="pill ${state.cls}">${state.label}</span>` : ""}
             <span class="pill ${x.type === "video" ? "silver" : x.type === "file" ? "info" : "ok"}">${contentLabel(x.type)}</span>
           </div>`; }).join("")}
@@ -2331,7 +2500,7 @@ function studentYearView(s, y, isMine) {
           <button class="btn sm silver" onclick="go('progress')">التفاصيل</button></div>
         <div class="grid g2" style="gap:14px">
           ${y.topics.map(tp => { const v = s.mastery[tp] ?? 0; return `<div>
-            <div class="row between" style="margin-bottom:5px"><span class="small">${tp} ${v < 45 ? '<span class="pill bad">محتاج مراجعة</span>' : ""}</span><b class="small">${v}%</b></div>
+            <div class="row between" style="margin-bottom:5px"><span class="small">${esc(tp)} ${v < 45 ? '<span class="pill bad">محتاج مراجعة</span>' : ""}</span><b class="small">${v}%</b></div>
             <div class="bar ${v < 45 ? "bad" : v < 70 ? "warn" : "ok"}"><i style="width:${v}%"></i></div></div>`; }).join("")}
         </div>
       </div>` : ""}
@@ -2339,26 +2508,26 @@ function studentYearView(s, y, isMine) {
 
     <div class="grid" style="gap:18px">
       <div class="card">
-        <div class="card-h"><h3 style="font-size:17px">بيانات الكورس</h3><span class="pill silver">${t.subject}</span></div>
+        <div class="card-h"><h3 style="font-size:17px">بيانات الكورس</h3><span class="pill silver">${esc(t.subject)}</span></div>
         <div class="row" style="gap:12px;margin-bottom:12px">
-          ${t.photo ? `<img class="avatar" src="${t.photo}" alt="">` : `<div class="mono">${initials(t.name)}</div>`}
-          <div><div class="b small">${t.name}</div><div class="tiny muted2">${t.subject}</div></div></div>
-        <div class="stat-line"><span class="small muted">السنتر</span><b class="small">${c.name}</b></div>
+          ${t.photo ? `<img class="avatar" src="${t.photo}" alt="">` : `<div class="mono">${esc(initials(t.name))}</div>`}
+          <div><div class="b small">${esc(t.name)}</div><div class="tiny muted2">${esc(t.subject)}</div></div></div>
+        <div class="stat-line"><span class="small muted">السنتر</span><b class="small">${esc(c.name)}</b></div>
         <div class="stat-line"><span class="small muted">الميعاد</span><b class="small">${y.days} · ${y.time}</b></div>
-        <div class="stat-line"><span class="small muted">القاعة</span><b class="small">${y.room}</b></div>
+        <div class="stat-line"><span class="small muted">القاعة</span><b class="small">${esc(y.room)}</b></div>
         <div class="stat-line"><span class="small muted">الاشتراك</span><b class="small">${money(y.price)} / شهر</b></div>
         <div class="stat-line"><span class="small muted">المجموعات</span><b class="small">${y.groups.length}</b></div>
       </div>
       ${isMine ? `<div class="card tight">
         <div class="card-h"><h3 style="font-size:16px">الحصة الجاية</h3></div>
         <div class="row" style="gap:12px"><div class="mono" style="width:50px;height:50px">${y.time.split(":")[0]}</div>
-          <div><div class="b small">${y.name}</div><div class="tiny muted2">${y.days} · ${y.time} · ${y.room}</div></div></div>
+          <div><div class="b small">${esc(y.name)}</div><div class="tiny muted2">${y.days} · ${y.time} · ${esc(y.room)}</div></div></div>
         <div class="hr"></div>
-        <div class="tiny muted2">المدرس ركّز على: <b class="silver-t">${weakTopics(y.id)[0].topic}</b></div>
+        <div class="tiny muted2">المدرس ركّز على: <b class="silver-t">${esc(weakTopics(y.id)[0].topic)}</b></div>
       </div>` : `<div class="card tight">
         <div class="card-h"><h3 style="font-size:16px">عايز تشترك؟</h3></div>
         <div class="tiny muted2" style="line-height:1.8">الاشتراك بيتسجل من المدرس أو من إدارة السنتر: الاسم، الموبايل، رقم ولي الأمر، والمدة (شهر أو ترم).</div>
-        <button class="btn silver" style="width:100%;justify-content:center;margin-top:12px" onclick="toast('كلّم إدارة ' + '${c.name}' + ' عشان تشترك')">كلّم السنتر</button>
+        <button class="btn silver" style="width:100%;justify-content:center;margin-top:12px" onclick="contactCenter('${c.id}')">كلّم السنتر</button>
       </div>`}
     </div>
   </div>`;
@@ -2373,7 +2542,7 @@ function studentQuizzes() {
   setActions(`<button class="btn" onclick="go('group')">كورسي</button>`);
   byId("view").innerHTML = `
   <div class="grid g4" style="margin-bottom:18px">
-    <div class="kpi"><div class="lbl">كويزات الكورس</div><div class="v">${quizzes.length}</div><div class="foot">${y.name}</div></div>
+    <div class="kpi"><div class="lbl">كويزات الكورس</div><div class="v">${quizzes.length}</div><div class="foot">${esc(y.name)}</div></div>
     <div class="kpi"><div class="lbl">اتفتحت بالكود</div><div class="v">${opened.length}</div><div class="foot">من ${quizzes.length}</div></div>
     <div class="kpi"><div class="lbl">متوسط درجاتي</div><div class="v">${avgQuiz(s)}<small>/5</small></div><div class="foot">${s.quizzes.length} كويز محلول</div></div>
     <div class="kpi"><div class="lbl">إتقاني</div><div class="v">${avgMastery(s)}<small>%</small></div><div class="foot">بيتحدث بعد كل كويز</div></div>
@@ -2381,15 +2550,15 @@ function studentQuizzes() {
   <div class="grid" style="grid-template-columns:1.5fr 1fr;align-items:start">
     <div class="grid" style="gap:18px">
       <div class="card">
-        <div class="card-h"><div><h3>كويزات ${y.name}</h3><div class="sub">كل كويز ليه كود من المدرس</div></div></div>
+        <div class="card-h"><div><h3>كويزات ${esc(y.name)}</h3><div class="sub">كل كويز ليه كود من المدرس</div></div></div>
         <div class="grid" style="gap:12px">
-          ${quizzes.map(q => { const ok = quizUnlocked(s.id, q.id); return `<div class="lesson-card" style="align-items:flex-start">
+          ${quizzes.map(q => { const accessible = itemAccess(s,q) === "ok", ok = accessible && quizUnlocked(s.id, q.id); return `<div class="lesson-card" style="align-items:flex-start">
             <div class="play-btn" ${ok ? "" : `style="background:#1a1a1d"`}><svg class="icon" style="width:15px;height:15px"><use href="#${ok ? "i-edit" : "i-lock"}"/></svg></div>
             <div style="flex:1;min-width:0">
-              <div class="b small">${q.title}</div>
-              <div class="tiny muted2">${q.topic || y.topics[0]} · ${q.questions} أسئلة · ${fmtShort(q.date)}</div>
+              <div class="b small">${esc(q.title)}</div>
+              <div class="tiny muted2">${esc(q.topic || y.topics[0])} · ${q.questions} أسئلة · ${fmtShort(q.date)}</div>
               <div class="row wrap" style="gap:6px;margin-top:8px">
-                ${ok ? `<span class="pill ok">اتفتح بالكود</span><button class="btn sm silver" onclick="startQuizItem('${s.id}','${q.id}')">افتح الكويز</button>`
+                ${!accessible ? `<button class="btn sm" onclick="lockModal(ctn('${q.id}'))">مقفول</button>` : !quizItemQs(q).length ? `<span class="pill">الأسئلة مش مرفقة</span>` : ok ? `<span class="pill ok">اتفتح بالكود</span><button class="btn sm silver" onclick="startQuizItem('${s.id}','${q.id}')">افتح الكويز</button>`
                     : `<span class="pill warn">محتاج كود</span><button class="btn sm" onclick="go('quizgate',{id:'${q.id}'})"><svg class="icon" style="width:14px;height:14px"><use href="#i-lock"/></svg> اكتب الكود</button>`}
               </div>
             </div>
@@ -2399,9 +2568,9 @@ function studentQuizzes() {
       <div class="card">
         <div class="card-h"><div><h3>تدريب سريع</h3><div class="sub">من غير كود — على حصة من كورسك</div></div></div>
         <div class="grid g2" style="gap:10px">
-          ${yearContent(y.id).filter(x => x.type === "video").map(x => `<div class="lesson-card" onclick="startQuiz('${s.id}','${x.id}')">
+          ${yearContent(y.id).filter(x => x.type === "video" && itemAccess(s,x) === "ok" && Array.isArray(x.questions) && x.questions.length && !x.packDemo).map(x => `<div class="lesson-card" onclick="startQuiz('${s.id}','${x.id}')">
             <div class="play-btn"><svg class="icon" style="width:15px;height:15px"><use href="#i-brain"/></svg></div>
-            <div style="flex:1;min-width:0"><div class="b small">${x.title}</div><div class="tiny muted2">5 أسئلة تدريب</div></div>
+            <div style="flex:1;min-width:0"><div class="b small">${esc(x.title)}</div><div class="tiny muted2">5 أسئلة تدريب</div></div>
           </div>`).join("")}
         </div>
       </div>
@@ -2417,8 +2586,8 @@ function studentQuizzes() {
       <div class="card tight">
         <div class="card-h"><h3 style="font-size:16px">سجل كويزاتي</h3><span class="pill">${s.quizzes.length}</span></div>
         ${s.quizzes.slice(-4).reverse().map(q => `<div class="row between" style="padding:8px 0;border-bottom:1px dashed #24242a">
-          <div><div class="small">${q.topic}</div><div class="tiny muted2">${fmtShort(q.date)}</div></div>
-          <span class="pill ${q.score >= 4 ? "ok" : q.score >= 3 ? "warn" : "bad"}">${q.score}/${q.total}</span></div>`).join("")}
+          <div><div class="small">${esc(q.topic)}</div><div class="tiny muted2">${fmtShort(q.date)}</div></div>
+          <span class="pill ${q.score / (q.total || q.qs.length) >= .8 ? "ok" : q.score / (q.total || q.qs.length) >= .6 ? "warn" : "bad"}">${q.score}/${q.total}</span></div>`).join("")}
       </div>
     </div>
   </div>`;
@@ -2436,7 +2605,7 @@ function studentQuizGate() {
     byId("view").innerHTML = `<div class="gate card" style="text-align:center">
       <div class="mono" style="width:64px;height:64px;margin:0 auto 14px"><svg class="icon" style="width:26px;height:26px"><use href="#i-lock"/></svg></div>
       <div class="b" style="font-size:20px">الكويز ده مقفول</div>
-      <div class="small muted" style="margin:8px 0 16px">${lockText(s, q)}</div>
+      <div class="small muted" style="margin:8px 0 16px">${esc(lockText(s, q))}</div>
       <button class="btn silver" onclick="go('browse')">شوف كورساتي</button></div>`;
     return;
   }
@@ -2447,8 +2616,8 @@ function studentQuizGate() {
       <div class="gate card" style="max-width:none">
         <div style="text-align:center">
           <div class="mono" style="width:70px;height:70px;margin:0 auto 14px"><svg class="icon" style="width:30px;height:30px"><use href="#i-lock"/></svg></div>
-          <div class="b" style="font-size:22px">${q.title}</div>
-          <div class="small muted" style="margin:6px 0 2px">${y.name} — ${t.subject} · ${t.name}</div>
+          <div class="b" style="font-size:22px">${esc(q.title)}</div>
+          <div class="small muted" style="margin:6px 0 2px">${esc(y.name)} — ${esc(t.subject)} · ${esc(t.name)}</div>
           <div class="tiny muted2">${q.questions} أسئلة · تصحيح فوري · الدرجة بتدخل خريطة مستواك</div>
         </div>
         <div class="hr"></div>
@@ -2460,7 +2629,7 @@ function studentQuizGate() {
           <button class="btn silver" onclick="submitQuizCode('${q.id}')">افتح الكويز</button>
         </div>
         <div id="gateErr" class="gate-err"></div>
-        <div class="hint" style="margin-top:14px">الكود بيوزعه ${t.name} في الحصة أو على واتساب. لو مش معاك، ابعتله من صفحة الكورس.</div>
+        <div class="hint" style="margin-top:14px">الكود بيوزعه ${esc(t.name)} في الحصة أو على واتساب. لو مش معاك، اطلبه من المدرس.</div>
       </div>
 
       <div class="card">
@@ -2471,7 +2640,7 @@ function studentQuizGate() {
             <div class="row" style="gap:10px"><div class="q-num">${i + 1}</div><div class="small muted">سؤال ${i + 1} — مقفول</div></div>
             <svg class="icon" style="width:15px;height:15px;color:#75757d"><use href="#i-lock"/></svg></div>`).join("")}
         </div>
-        <div class="row" style="margin-top:12px"><span class="pill silver">الموضوع: ${q.topic || y.topics[0]}</span>
+        <div class="row" style="margin-top:12px"><span class="pill silver">الموضوع: ${esc(q.topic || y.topics[0])}</span>
           <span class="pill">بيتصحح فورًا</span><span class="pill">5 أسئلة اختيار من متعدد</span></div>
       </div>
     </div>
@@ -2479,9 +2648,9 @@ function studentQuizGate() {
     <div class="grid" style="gap:18px">
       <div class="card tight">
         <div class="card-h"><h3 style="font-size:16px">تفاصيل الكويز</h3></div>
-        <div class="stat-line"><span class="small muted">الكورس</span><b class="small">${y.name}</b></div>
-        <div class="stat-line"><span class="small muted">المدرس</span><b class="small">${t.name}</b></div>
-        <div class="stat-line"><span class="small muted">الموضوع</span><b class="small">${q.topic || y.topics[0]}</b></div>
+        <div class="stat-line"><span class="small muted">الكورس</span><b class="small">${esc(y.name)}</b></div>
+        <div class="stat-line"><span class="small muted">المدرس</span><b class="small">${esc(t.name)}</b></div>
+        <div class="stat-line"><span class="small muted">الموضوع</span><b class="small">${esc(q.topic || y.topics[0])}</b></div>
         <div class="stat-line"><span class="small muted">عدد الأسئلة</span><b class="small">${q.questions}</b></div>
         <div class="stat-line"><span class="small muted">الحالة</span><span class="pill warn">مستني الكود</span></div>
       </div>
@@ -2495,20 +2664,21 @@ function studentQuizGate() {
       <div class="card tight">
         <div class="card-h"><h3 style="font-size:16px">كويزات تانية في كورسك</h3></div>
         ${others.map(o => `<div class="row between" style="padding:8px 0;border-bottom:1px dashed #24242a">
-          <div style="min-width:0"><div class="small">${o.title}</div><div class="tiny muted2">${o.questions} أسئلة</div></div>
+          <div style="min-width:0"><div class="small">${esc(o.title)}</div><div class="tiny muted2">${o.questions} أسئلة</div></div>
           ${quizUnlocked(s.id, o.id) ? `<button class="btn sm" onclick="startQuizItem('${s.id}','${o.id}')">افتح</button>`
             : `<button class="btn sm" onclick="go('quizgate',{id:'${o.id}'})">كود</button>`}</div>`).join("")}
       </div>
       <div class="card tight">
         <div class="card-h"><h3 style="font-size:16px">مشترك في</h3></div>
-        <div class="small">${y.name} — ${t.subject}</div>
-        <div class="tiny muted2">${s.group || "من غير مجموعة"} · ${cen(t.center).name}</div>
+        <div class="small">${esc(y.name)} — ${esc(t.subject)}</div>
+        <div class="tiny muted2">${s.group || "من غير مجموعة"} · ${esc(cen(t.center).name)}</div>
       </div>
     </div>
   </div>`;
 }
 function submitQuizCode(qid) {
   const s = me(), q = ctn(qid);
+  if (!s || !q || itemAccess(s,q) !== "ok") return;
   const box = byId("gateCode"), err = byId("gateErr");
   const val = (box.value || "").trim().toUpperCase().replace(/\s+/g, "");
   if (!val) { err.textContent = "اكتب الكود الأول."; err.className = "gate-err show"; return; }
@@ -2531,22 +2701,22 @@ function studentTeachers() {
   const list = centerTeachers(c.id);
   byId("view").innerHTML = `
   <div class="alert warn" style="margin-bottom:18px"><div class="ic"><svg class="icon"><use href="#i-lock"/></svg></div>
-    <div><b>انت مشترك في كورس واحد بس</b><p class="tiny">كورسك: ${yr(s.year).name} — ${tch(s.teacher).subject} مع ${tch(s.teacher).name}. أي كورس تاني بيتصفح بس ومحتواه مقفول.</p></div></div>
+    <div><b>انت مشترك في كورس واحد بس</b><p class="tiny">كورسك: ${esc(yr(s.year).name)} — ${esc(tch(s.teacher).subject)} مع ${esc(tch(s.teacher).name)}. أي كورس تاني بيتصفح بس ومحتواه مقفول.</p></div></div>
   <div class="grid g2">
     ${list.map(t => {
       const ys = teacherYears(t.id);
       const mine = t.id === s.teacher;
       return `<div class="card">
         <div class="row between">
-          <div class="row">${t.photo ? `<img class="avatar" src="${t.photo}" alt="">` : `<div class="mono">${initials(t.name)}</div>`}
-            <div><div class="b">${t.name}</div><div class="tiny muted2">${t.subject} · ${ys.length} كورسات</div></div></div>
+          <div class="row">${t.photo ? `<img class="avatar" src="${t.photo}" alt="">` : `<div class="mono">${esc(initials(t.name))}</div>`}
+            <div><div class="b">${esc(t.name)}</div><div class="tiny muted2">${esc(t.subject)} · ${ys.length} كورسات</div></div></div>
           ${mine ? `<span class="pill silver">مدرسي</span>` : `<span class="pill bad">مش مشترك</span>`}
         </div>
         <div class="hr"></div>
-        <div class="small muted" style="line-height:1.8">${t.bio}</div>
+        <div class="small muted" style="line-height:1.8">${esc(t.bio)}</div>
         <div class="row wrap" style="gap:6px;margin:12px 0">${ys.map(y => {
           const acc = courseAccess(s, y.id);
-          return `<span class="pill ${acc === "ok" ? "ok" : ""}">${acc === "ok" ? "✓ " : ""}${y.name}${acc === "ok" ? "" : " 🔒"}</span>`;
+          return `<span class="pill ${acc === "ok" ? "ok" : ""}">${acc === "ok" ? "✓ " : ""}${esc(y.name)}${acc === "ok" ? "" : " 🔒"}</span>`;
         }).join("")}</div>
         <button class="btn ${mine ? "silver" : ""} sm" style="width:100%;justify-content:center" onclick="go('teacher',{id:'${t.id}'})">افتح صفحة المدرس</button>
       </div>`;
@@ -2564,23 +2734,23 @@ function studentTeacher() {
   <div class="grid" style="grid-template-columns:300px 1fr;align-items:start">
     <div class="card">
       ${t.photo ? `<img src="${t.photo}" alt="" style="width:100%;height:180px;object-fit:cover;border-radius:12px">` : ""}
-      <div class="b" style="font-size:19px;margin-top:12px">${t.name}</div>
-      <div class="tiny muted2">${t.subject} · مع السنتر من ${t.since}</div>
+      <div class="b" style="font-size:19px;margin-top:12px">${esc(t.name)}</div>
+      <div class="tiny muted2">${esc(t.subject)} · مع السنتر من ${t.since}</div>
       <div class="hr"></div>
-      <div class="small muted" style="line-height:1.8">${t.bio}</div>
+      <div class="small muted" style="line-height:1.8">${esc(t.bio)}</div>
       <div class="hr"></div>
-      <div class="stat-line"><span class="muted small">السنتر</span><b class="small">${cen(t.center).name}</b></div>
+      <div class="stat-line"><span class="muted small">السنتر</span><b class="small">${esc(cen(t.center).name)}</b></div>
       <div class="stat-line"><span class="muted small">كورسات</span><b class="small">${ys.length}</b></div>
       <div class="stat-line"><span class="muted small">مشترك في</span><b class="small">${ys.filter(y => courseAccess(s, y.id) === "ok").length}</b></div>
     </div>
     <div class="grid" style="gap:18px">
       <div class="card">
-        <div class="card-h"><div><h3>كورسات ${t.name}</h3><div class="sub">الكورس = سنة دراسية عند المدرس ده</div></div></div>
+        <div class="card-h"><div><h3>كورسات ${esc(t.name)}</h3><div class="sub">الكورس = سنة دراسية عند المدرس ده</div></div></div>
         <div class="grid g3">
-          ${ys.map(y => { const acc = courseAccess(s, y.id); return `<div class="yr-card" onclick="${acc === "ok" ? `go('year',{id:'${y.id}'})` : `lockModal(ctn('${(yearContent(y.id)[0] || {}).id || "ct1"}'))`}">
+          ${ys.map(y => { const acc = courseAccess(s, y.id); return `<div class="yr-card" onclick="go('year',{id:'${y.id}'})">
             <div class="row between"><span class="pill ${acc === "ok" ? "ok" : "bad"}">${acc === "ok" ? "مشترك" : "مقفول"}</span>
               <span class="tiny muted2">${courseStudents(y.id).length} طالب</span></div>
-            <div class="b" style="margin:10px 0 4px">${y.name}</div>
+            <div class="b" style="margin:10px 0 4px">${esc(y.name)}</div>
             <div class="tiny muted2">${y.days} · ${y.time} · ${yearContent(y.id).length} عنصر</div>
           </div>`; }).join("")}
         </div>
@@ -2590,7 +2760,7 @@ function studentTeacher() {
         <div class="grid" style="gap:10px">
           ${yearContent(s.year).map(x => { const a = itemAccess(s, x), state = itemState(s, x); return `<div class="lesson-card ${a === "ok" ? "" : "locked"}" onclick="openItem(ctn('${x.id}'))">
             <div class="play-btn" ${a === "ok" ? "" : `style="background:#1a1a1d"`}><svg class="icon" style="width:15px;height:15px"><use href="#${a === "ok" ? contentIcon(x.type) : "i-lock"}"/></svg></div>
-            <div style="flex:1;min-width:0"><div class="b small">${x.title}</div><div class="tiny muted2">${fmtShort(x.date)}${x.group ? " · " + x.group : ""}</div></div>
+            <div style="flex:1;min-width:0"><div class="b small">${esc(x.title)}</div><div class="tiny muted2">${fmtShort(x.date)}${x.group ? " · " + x.group : ""}</div></div>
             ${state ? `<span class="pill ${state.cls}">${state.label}</span>` : ""}
             <span class="pill">${contentLabel(x.type)}</span>
           </div>`; }).join("")}
@@ -2608,7 +2778,7 @@ function studentQuiz() {
   byId("view").innerHTML = quizHTML();
 }
 function teacherQuizView() {
-  if (!S.ui.quiz) { startQuiz(teacherStudents(S.session.id)[0].id, ""); return; }
+  if (!S.ui.quiz) { go(S.session.role === "admin" ? "centers" : "years"); return; }
   setHead("كويز", "شغّل كويز على أي طالب"); setActions("");
   byId("view").innerHTML = quizHTML();
 }
@@ -2622,20 +2792,20 @@ function studentProgress() {
     <div class="kpi"><div class="lbl">الحضور</div><div class="v">${attendancePct(s)}<small>%</small></div><div class="foot">${s.present} حاضر · ${s.absent} غايب</div></div>
     <div class="kpi"><div class="lbl">الكويزات</div><div class="v">${avgQuiz(s)}<small>/5</small></div><div class="foot">${s.quizzes.length} كويز</div></div>
     <div class="kpi"><div class="lbl">الإتقان</div><div class="v">${avgMastery(s)}<small>%</small></div><div class="foot">متوسط كل المواضيع</div></div>
-    <div class="kpi"><div class="lbl">أفضل موضوع</div><div class="v" style="font-size:19px">${Object.entries(s.mastery).sort((a, b) => b[1] - a[1])[0][0]}</div><div class="foot">${Object.entries(s.mastery).sort((a, b) => b[1] - a[1])[0][1]}%</div></div>
+    <div class="kpi"><div class="lbl">أفضل موضوع</div><div class="v" style="font-size:19px">${esc(Object.entries(s.mastery).sort((a, b) => b[1] - a[1])[0][0])}</div><div class="foot">${Object.entries(s.mastery).sort((a, b) => b[1] - a[1])[0][1]}%</div></div>
   </div>
   <div class="grid g2" style="align-items:start">
     <div class="card">
       <div class="card-h"><h3>كل المواضيع</h3></div>
       ${y.topics.map(tp => { const v = s.mastery[tp] ?? 0; return `<div style="margin-bottom:12px">
-        <div class="row between"><span class="small">${tp} ${v < 45 ? '<span class="pill bad" style="margin-inline-start:6px">محتاج مراجعة</span>' : ""}</span><b class="small">${v}%</b></div>
+        <div class="row between"><span class="small">${esc(tp)} ${v < 45 ? '<span class="pill bad" style="margin-inline-start:6px">محتاج مراجعة</span>' : ""}</span><b class="small">${v}%</b></div>
         <div class="bar ${v < 45 ? "bad" : v < 70 ? "warn" : "ok"}" style="margin-top:4px"><i style="width:${v}%"></i></div></div>`; }).join("")}
     </div>
     <div class="card">
       <div class="card-h"><h3>سجل الكويزات</h3><span class="pill">${s.quizzes.length}</span></div>
       <table><tr><th>الموضوع</th><th>الدرجة</th><th>التاريخ</th></tr>
-        ${s.quizzes.slice().reverse().map(q => `<tr><td class="small">${q.topic}</td>
-          <td><span class="pill ${q.score >= 4 ? "ok" : q.score >= 3 ? "warn" : "bad"}">${q.score}/${q.total}</span></td>
+        ${s.quizzes.slice().reverse().map(q => `<tr><td class="small">${esc(q.topic)}</td>
+          <td><span class="pill ${q.score / (q.total || q.qs.length) >= .8 ? "ok" : q.score / (q.total || q.qs.length) >= .6 ? "warn" : "bad"}">${q.score}/${q.total}</span></td>
           <td class="tiny muted2">${fmtShort(q.date)}</td></tr>`).join("")}
       </table>
       <button class="btn silver" style="width:100%;justify-content:center;margin-top:14px" onclick="startQuiz('${s.id}','')">كويز جديد</button>
@@ -2646,10 +2816,12 @@ function studentProgress() {
 /* ===================== INIT ===================== */
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
 (function init() {
+  loadDemo();
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
   pickRole("admin");
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem("thecandil_session") || "null"); } catch (e) {}
-  if (saved && saved.role) { S.session = saved; boot(); }
+  if (saved && accounts.some(a => a.user === saved.user && a.role === saved.role && (a.id || null) === saved.id)) { S.session = saved; boot(); }
 })();
 
 </script>
