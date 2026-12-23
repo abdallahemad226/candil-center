@@ -709,7 +709,13 @@ let CODE_MAP = {};
 try { CODE_MAP = JSON.parse(localStorage.getItem("thecandil_codes") || "{}"); } catch (e) { CODE_MAP = {}; }
 function saveCodes() { try { localStorage.setItem("thecandil_codes", JSON.stringify(CODE_MAP)); } catch (e) {} }
 function quizUnlocked(sid, qid) { return !!CODE_MAP[sid + ":" + qid]; }
-function unlockQuiz(sid, qid) { CODE_MAP[sid + ":" + qid] = true; saveCodes(); }
+async function unlockQuiz(sid, qid) {
+  try {
+    const r = await SB.rpc("redeem_quiz_code", { p_item: qid, p_code: (S.ui.quizCode || "").trim() });
+    if (r && r.ok) { CODE_MAP[sid + ":" + qid] = true; saveCodes(); return true; }
+    return false;
+  } catch (e) { return false; }
+}
 
 const S = {
   session: null,
@@ -718,7 +724,198 @@ const S = {
 };
 
 const DEMO_KEY = "thecandil_demo_v2";
-function saveDemo() {
+
+/* ===================== Supabase backend ===================== */
+const SB_URL = "https://txuxsjlzhfscsjownlig.supabase.co";
+const SB_KEY = "sb_publishable_BuVqfTpsDcBMyI7X8pZ67Q_2C-uJV9l";
+const SB = {
+  token: null,
+  hdr(extra) {
+    const h = Object.assign({ apikey: SB_KEY, "Content-Type": "application/json" }, extra || {});
+    if (this.token) h.Authorization = "Bearer " + this.token;
+    return h;
+  },
+  async req(path, opts = {}) {
+    const res = await fetch(SB_URL + path, Object.assign({}, opts, { headers: this.hdr(opts.headers) }));
+    const txt = await res.text();
+    let data = null;
+    try { data = txt ? JSON.parse(txt) : null; } catch (e) { data = txt; }
+    if (!res.ok) throw Object.assign(new Error("supabase " + res.status), { status: res.status, data: data });
+    return data;
+  },
+  async signIn(login, password) {
+    const raw = (login || "").trim();
+    const email = raw.includes("@") ? raw.toLowerCase() : mobileInput(raw).replace(/[\s-]/g, "") + "@candil.app";
+    const res = await fetch(SB_URL + "/auth/v1/token?grant_type=password", {
+      method: "POST",
+      headers: { apikey: SB_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email, password: password })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error_description || data.msg || "login failed");
+    this.token = data.access_token;
+    try { localStorage.setItem("thecandil_token", JSON.stringify({ t: data.access_token, r: data.refresh_token, at: Date.now() })); } catch (e) {}
+    return data;
+  },
+  async refresh() {
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem("thecandil_token") || "null"); } catch (e) {}
+    if (!saved || !saved.r) return false;
+    const res = await fetch(SB_URL + "/auth/v1/token?grant_type=refresh_token", {
+      method: "POST",
+      headers: { apikey: SB_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ refresh_token: saved.r })
+    });
+    if (!res.ok) return false;
+    const data = await res.json();
+    this.token = data.access_token;
+    try { localStorage.setItem("thecandil_token", JSON.stringify({ t: data.access_token, r: data.refresh_token, at: Date.now() })); } catch (e) {}
+    return true;
+  },
+  async restore() {
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem("thecandil_token") || "null"); } catch (e) {}
+    if (!saved || !saved.t) return false;
+    this.token = saved.t;
+    if (Date.now() - (saved.at || 0) > 50 * 60 * 1000) { const ok = await this.refresh(); if (!ok) { this.token = null; return false; } }
+    return true;
+  },
+  signOut() {
+    this.token = null;
+    try { localStorage.removeItem("thecandil_token"); } catch (e) {}
+  },
+  rows(table, qs) { return this.req("/rest/v1/" + table + (qs || ""), { method: "GET" }); },
+  async upsert(table, rows) {
+    if (!rows || !rows.length) return;
+    await this.req("/rest/v1/" + table + "?on_conflict=id", {
+      method: "POST",
+      headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+      body: JSON.stringify(rows)
+    });
+  },
+  async del(table, id) {
+    await this.req("/rest/v1/" + table + "?id=eq." + encodeURIComponent(id), {
+      method: "DELETE", headers: { Prefer: "return=minimal" }
+    });
+  },
+  async rpc(fn, args) {
+    return await this.req("/rest/v1/rpc/" + fn, { method: "POST", body: JSON.stringify(args) });
+  }
+};
+
+/* ---- app shape <-> db row ---- */
+function mergeById(target, rows) {
+  const seed = new Map(target.map(x => [x.id, x]));
+  target.splice(0, target.length, ...rows.map(r => Object.assign({}, seed.get(r.id) || {}, r)));
+}
+const toCenters   = () => centers.map(c => ({ id: c.id, name: c.name, city: c.city || null, address: c.address || null, phone: c.phone || null, since: c.since || null, owner: c.owner || null, rooms: c.rooms || null, hue: c.hue || null }));
+const toTeachers  = () => teachers.map(t => ({ id: t.id, center_id: t.center || null, name: t.name, subject: t.subject || null, phone: t.phone || null, salary: Number(t.salary) || 0, since: t.since || null, bio: t.bio || null }));
+const toCourses   = () => years.map(y => ({ id: y.id, teacher_id: y.teacher, name: y.name, subject: (tch(y.teacher) || {}).subject || null, price: Number(y.price) || 0, days: y.days || null, time_label: y.time || null, room: y.room || null, topics: y.topics || [] }));
+function groupRowId(courseId, name, idx) { return "g_" + courseId + "_" + (idx + 1); }
+function toGroups() {
+  const out = [];
+  years.forEach(y => (y.groups || []).forEach((name, i) => out.push({ id: groupRowId(y.id, name, i), course_id: y.id, name: name })));
+  return out;
+}
+function groupIdOf(courseId, name) {
+  const y = yr(courseId); if (!y || !name) return null;
+  const i = (y.groups || []).indexOf(name);
+  return i < 0 ? null : groupRowId(courseId, name, i);
+}
+const toStudents = () => students.map(s => ({ id: s.id, center_id: s.center || null, course_id: s.year || null, group_id: groupIdOf(s.year, s.group), name: s.name, parent_name: s.parent || null, guardian_phone: s.guardianPhone || s.phone || null, phone: s.phone || null, present: s.present || 0, absent: s.absent || 0 }));
+const toSubs = () => {
+  const out = [];
+  students.forEach(s => (s.subs || []).forEach((x, i) => out.push({
+    id: "sub_" + s.id + "_" + (i + 1), student_id: s.id, course_id: x.year, amount: Number(x.amount) || 0,
+    duration: x.duration || "month", starts_at: x.start ? String(x.start).slice(0, 10) : null,
+    ends_at: x.end ? String(x.end).slice(0, 10) : null, group_id: groupIdOf(x.year, x.group), status: "active"
+  })));
+  return out;
+};
+const toContent = () => content.map(c => ({ id: c.id, course_id: c.year, kind: c.type, title: c.title, duration_label: c.dur || null, published_at: c.date || null, views: c.views || 0, size_label: c.size || null, summary: c.summary || [], questions: c.questions || [], cards: c.cards || [] }));
+
+const toCodes = () => content.filter(c => c.type === "quiz" && c.code).map(c => ({ id: "qc_" + c.id, content_item_id: c.id, code: String(c.code), max_uses: 50 }));
+const TABLES = [
+  ["centers", toCenters], ["teachers", toTeachers], ["courses", toCourses],
+  ["groups", toGroups], ["students", toStudents], ["subscriptions", toSubs],
+  ["content_items", toContent], ["quiz_codes", toCodes]
+];
+let SYNC_SNAP = {};
+
+function snapNow() {
+  const snap = {};
+  TABLES.forEach(([name, fn]) => { snap[name] = new Map(fn().map(r => [r.id, JSON.stringify(r)])); });
+  return snap;
+}
+
+async function syncNow() {
+  if (!S.session || !SB.token) return;
+  try {
+    for (const [name, fn] of TABLES) {
+      const rows = fn();
+      const prev = SYNC_SNAP[name] || new Map();
+      const changed = rows.filter(r => prev.get(r.id) !== JSON.stringify(r));
+      if (changed.length) await SB.upsert(name, changed);
+      const liveIds = new Set(rows.map(r => r.id));
+      const removed = [...prev.keys()].filter(id => !liveIds.has(id));
+      for (const id of removed) await SB.del(name, id);
+    }
+    SYNC_SNAP = snapNow();
+  } catch (e) {
+    console.warn("sync failed", e);
+    toast("التغيير اتحفظ على المتصفح بس — مفيش اتصال بالسيرفر دلوقتي.");
+  }
+}
+let syncTimer = null;
+function scheduleSync() { clearTimeout(syncTimer); syncTimer = setTimeout(syncNow, 600); }
+
+async function hydrate() {
+  const [cs, ts, cos, gs, sts, subs, cis] = await Promise.all([
+    SB.rows("centers", "?select=*&order=id"),
+    SB.rows("teachers", "?select=*&order=id"),
+    SB.rows("courses", "?select=*&order=id"),
+    SB.rows("groups", "?select=*&order=id"),
+    SB.rows("students", "?select=*&order=id"),
+    SB.rows("subscriptions", "?select=*&order=id"),
+    SB.rows("content_items", "?select=*&order=id")
+  ]);
+  const gName = {}; gs.forEach(g => gName[g.id] = g.name);
+  const gByCourse = {}; gs.forEach(g => (gByCourse[g.course_id] = gByCourse[g.course_id] || []).push(g.name));
+  const tByCourse = {}; cos.forEach(c => tByCourse[c.id] = c.teacher_id);
+
+  mergeById(centers, cs.map(r => ({ id: r.id, name: r.name, city: r.city, address: r.address, phone: r.phone, since: r.since, owner: r.owner, rooms: r.rooms, hue: r.hue })));
+  mergeById(teachers, ts.map(r => ({ id: r.id, name: r.name, subject: r.subject, center: r.center_id, phone: r.phone, salary: Number(r.salary), since: r.since, bio: r.bio })));
+  mergeById(years, cos.map(c => ({ id: c.id, teacher: c.teacher_id, name: c.name, price: Number(c.price), topics: c.topics || [], days: c.days, time: c.time_label, room: c.room, groups: gByCourse[c.id] || [] })));
+  mergeById(students, sts.map(s => ({ id: s.id, name: s.name, center: s.center_id, teacher: tByCourse[s.course_id] || null, year: s.course_id, parent: s.parent_name, phone: s.phone, present: s.present, absent: s.absent, group: s.group_id ? gName[s.group_id] : null })));
+  students.forEach(s => {
+    const mine = subs.filter(x => x.student_id === s.id);
+    if (!mine.length) return;
+    s.subs = mine.map(x => ({ year: x.course_id, amount: Number(x.amount), duration: x.duration, start: x.starts_at, end: x.ends_at, group: x.group_id ? gName[x.group_id] : null }));
+    s.sub = { amount: Number(mine[0].amount), due: mine[0].ends_at, paid: [mine[0].starts_at] };
+    s.group = mine[0].group_id ? gName[mine[0].group_id] : s.group;
+  });
+  mergeById(content, cis.map(c => ({ id: c.id, year: c.course_id, type: c.kind, title: c.title, dur: c.duration_label, date: c.published_at, views: c.views, size: c.size_label, summary: c.summary || [], questions: c.questions || [], cards: c.cards || [] })));
+  SYNC_SNAP = snapNow();
+}
+
+async function loadCodes() {
+  const sess = S.session;
+  if (!sess) return;
+  if (sess.role === "student") {
+    try {
+      const rows = await SB.rows("quiz_unlocks", "?select=content_item_id&student_id=eq." + encodeURIComponent(sess.id));
+      rows.forEach(r => { CODE_MAP[sess.id + ":" + r.content_item_id] = true; });
+    } catch (e) {}
+  }
+  if (sess.role === "teacher" || sess.role === "admin") {
+    try {
+      const rows = await SB.rows("quiz_codes", "?select=content_item_id,code&active=eq.true");
+      rows.forEach(r => { const q = content.find(c => c.id === r.content_item_id); if (q) q.code = r.code; });
+    } catch (e) {}
+  }
+}
+
+function saveDemoLocal() {
   try {
     const clean = JSON.stringify({ centers, teachers, years, students, content, accounts, waLog, waSeq, finance, automations }, (k, v) => k === "photo" || k === "hue" ? undefined : v);
     localStorage.setItem(DEMO_KEY, clean);
@@ -736,6 +933,7 @@ function loadDemo() {
     Object.assign(finance, d.finance); Object.assign(automations, d.automations); waSeq = Number(d.waSeq) || 100;
   } catch (e) {}
 }
+function saveDemo() { saveDemoLocal(); scheduleSync(); }
 function refreshBadges() {
   const u = S.session, box = byId("sideCard");
   if (!u) return;
@@ -863,17 +1061,36 @@ function pickRole(role) {
   byId("loginPass").value = acc.pass;
   byId("loginErr").textContent = "";
 }
-function doLogin() {
+async function doLogin() {
   const u = byId("loginUser").value.trim(), p = byId("loginPass").value;
-  const acc = accounts.find(a => (a.role === "admin" ? a.user.toLowerCase() === u.toLowerCase() : a.user === mobileInput(u)) && a.pass === p);
-  if (!acc) { byId("loginErr").textContent = "البيانات غلط. جرّب الحساب التجريبي اللي تحت."; return; }
+  byId("loginErr").textContent = "";
+  let acc = null;
+  try {
+    const sess = await SB.signIn(u, p);
+    const uid = (sess && sess.user && sess.user.id) || "";
+    const me = await SB.req("/rest/v1/profiles?select=role,full_name,teacher_id,student_id,phone&id=eq." + encodeURIComponent(uid), { method: "GET" });
+    const prof = (me && me[0]) || null;
+    if (!prof) { byId("loginErr").textContent = "الحساب مالوش صلاحية على المنصة."; return; }
+    const local = accounts.find(a => a.role === prof.role && (a.id || null) === (prof.teacher_id || prof.student_id || null));
+    acc = {
+      user: u, role: prof.role, id: prof.teacher_id || prof.student_id || null,
+      name: prof.full_name || (local ? local.name : ""),
+      title: local ? local.title : (prof.role === "admin" ? "مدير المنصة" : "")
+    };
+  } catch (e) {
+    const localAcc = accounts.find(a => (a.role === "admin" ? a.user.toLowerCase() === u.toLowerCase() : a.user === mobileInput(u)) && a.pass === p);
+    if (!localAcc) { byId("loginErr").textContent = "البيانات غلط. جرّب الحساب التجريبي اللي تحت."; return; }
+    acc = { user: localAcc.user, role: localAcc.role, id: localAcc.id || null, name: localAcc.name, title: localAcc.title };
+  }
   if (acc.role !== pickedRole) { byId("loginErr").textContent = "الحساب ده دوره «" + roleLabel(acc.role) + "» — اختار الكارت الصح."; return; }
   S.session = { role: acc.role, id: acc.id || null, name: acc.name, title: acc.title, user: acc.user };
   try { localStorage.setItem("thecandil_session", JSON.stringify(S.session)); } catch (e) {}
+  try { await hydrate(); await loadCodes(); } catch (e) {}
   boot();
 }
 function roleLabel(r) { return { admin: "مدير المنصة", teacher: "مدرس", student: "طالب" }[r]; }
 function logout() {
+  try { SB.signOut(); } catch (e) {}
   S.session = null;
   closeModal(); S.ui.quiz = null; S.ui.waThread = null; S.ui.packTab = "summary";
   try { localStorage.removeItem("thecandil_session"); } catch (e) {}
@@ -2676,19 +2893,21 @@ function studentQuizGate() {
     </div>
   </div>`;
 }
-function submitQuizCode(qid) {
+async function submitQuizCode(qid) {
   const s = me(), q = ctn(qid);
   if (!s || !q || itemAccess(s,q) !== "ok") return;
   const box = byId("gateCode"), err = byId("gateErr");
   const val = (box.value || "").trim().toUpperCase().replace(/\s+/g, "");
   if (!val) { err.textContent = "اكتب الكود الأول."; err.className = "gate-err show"; return; }
-  if (val !== String(q.code).toUpperCase()) {
-    err.textContent = "الكود غلط. اتأكد من المدرس واكتبه تاني — الكود شكله زي CD-7H4K.";
+  let ok = false;
+  try { const r = await SB.rpc("redeem_quiz_code", { p_item: q.id, p_code: val }); ok = !!(r && r.ok); } catch (e) { ok = false; }
+  if (!ok) {
+    err.textContent = "الكود غلط أو اتستخدم قبل كده. اتأكد من المدرس واكتبه تاني — الكود شكله زي CD-7H4K.";
     err.className = "gate-err show";
     box.style.borderColor = "#e9ebee";
     return;
   }
-  unlockQuiz(s.id, q.id);
+  CODE_MAP[s.id + ":" + q.id] = true; saveCodes();
   toast("الكود صح — الكويز اتفتح لك");
   startQuizItem(s.id, q.id);
 }
@@ -2815,13 +3034,21 @@ function studentProgress() {
 
 /* ===================== INIT ===================== */
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
-(function init() {
+(async function init() {
   loadDemo();
   document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
   pickRole("admin");
+  try {
+    const ok = await SB.restore();
+    if (ok) { await hydrate(); }
+  } catch (e) { console.warn("hydrate failed", e); }
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem("thecandil_session") || "null"); } catch (e) {}
-  if (saved && accounts.some(a => a.user === saved.user && a.role === saved.role && (a.id || null) === saved.id)) { S.session = saved; boot(); }
+  if (saved && SB.token) {
+    S.session = saved;
+    try { await loadCodes(); } catch (e) {}
+    boot();
+  }
 })();
 
 </script>
